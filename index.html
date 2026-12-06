@@ -462,8 +462,8 @@
                 <h2 class="text-xl font-bold text-slate-800">Rekap Nilai Siswa & Koreksi Esai</h2>
                 <p class="text-xs text-slate-500">Pilih paket ujian untuk melihat hasil nilai siswa, mengoreksi esai, dan mengunduh rekap.</p>
               </div>
-              <button type="button" onclick="downloadRekapCSV()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg transition">
-                Unduh Rekap (.CSV)
+              <button type="button" onclick="downloadRekapExcel()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5">
+                <span>📥 Unduh Rekap (.XLSX)</span>
               </button>
             </div>
 
@@ -3002,19 +3002,83 @@
       );
     }
 
-    function downloadRekapCSV() {
-      if (cachedRekapHasil.length === 0) return tampilPesan('Tidak ada data nilai untuk diunduh!', 'peringatan');
-      const rows = [['No', 'Nama Siswa', 'Kelas', 'Benar', 'Salah', 'Skor Akhir', 'Status Koreksi']];
-      cachedRekapHasil.forEach((h, i) => {
-        rows.push([i + 1, `"${h.nama_siswa}"`, h.kelas, h.jumlah_benar, h.jumlah_salah, h.nilai_akhir, h.status_koreksi]);
+    function downloadRekapExcel() {
+      if (cachedRekapHasil.length === 0) {
+        return tampilPesan('Tidak ada data nilai untuk diunduh!', 'peringatan');
+      }
+    
+      const idUjian = document.getElementById('g-select-rekap-ujian').value;
+      const infoUjian = cachedUjianGuru.find(u => u.id_ujian === idUjian) || {};
+      const namaMapel = infoUjian.mapel || (currentUser && currentUser.mapel) || '-';
+      const judulUjian = infoUjian.judul_ujian || 'Ujian_CBT';
+    
+      const tglObj = infoUjian.waktu_mulai ? new Date(infoUjian.waktu_mulai) : new Date();
+      const tanggalFormatted = tglObj.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
       });
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
-      const link = document.createElement('a');
-      link.setAttribute('href', encodeURI(csvContent));
-      link.setAttribute('download', `Rekap_Nilai_MTs_Hidayatussibyan_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    
+      // Urutkan data berdasarkan kelas lalu nama siswa
+      const dataTerurut = [...cachedRekapHasil].sort((a, b) => {
+        const cmpKelas = String(a.kelas || '').localeCompare(String(b.kelas || ''));
+        return cmpKelas !== 0 ? cmpKelas : String(a.nama_siswa || '').localeCompare(String(b.nama_siswa || ''));
+      });
+    
+      // Susun struktur baris sesuai format Excel
+      const aoaData = [
+        ['Rekap Nilai Ujian CBT', '', '', '', '', ''],
+        ['Mapel', `: ${namaMapel}`, '', '', '', ''],
+        ['Tanggal', `: ${tanggalFormatted}`, '', '', '', ''],
+        ['', '', '', '', '', ''],
+        ['No', 'Nama Siswa', 'Kelas', 'Benar', 'Salah', 'Nilai']
+      ];
+    
+      dataTerurut.forEach((h, idx) => {
+        aoaData.push([
+          idx + 1,
+          h.nama_siswa || '-',
+          h.kelas || '-',
+          Number(h.jumlah_benar) || 0,
+          Number(h.jumlah_salah) || 0,
+          Number(Number(h.nilai_akhir || 0).toFixed(1))
+        ]);
+      });
+    
+      const ws = XLSX.utils.aoa_to_sheet(aoaData);
+    
+      // Gabungkan sel judul utama (A1:F1)
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }
+      ];
+    
+      // Atur lebar setiap kolom agar proporsional
+      ws['!cols'] = [
+        { wch: 8 },  // Kolom A: No / Label Mapel & Tanggal
+        { wch: 34 }, // Kolom B: Nama Siswa / Isi Mapel & Tanggal
+        { wch: 10 }, // Kolom C: Kelas
+        { wch: 10 }, // Kolom D: Benar
+        { wch: 10 }, // Kolom E: Salah
+        { wch: 12 }  // Kolom F: Nilai
+      ];
+    
+      // Atur tinggi baris
+      ws['!rows'] = [
+        { hpt: 28 },
+        { hpt: 18 },
+        { hpt: 18 },
+        { hpt: 12 },
+        { hpt: 22 }
+      ];
+    
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekap Nilai');
+    
+      const namaFileAman = `Rekap_Nilai_${namaMapel}_${judulUjian}`
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .replace(/_+/g, '_');
+    
+      XLSX.writeFile(wb, `${namaFileAman}.xlsx`);
     }
 
     async function muatMonitoringSiswa() {
