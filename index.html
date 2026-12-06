@@ -1116,45 +1116,15 @@
       // OPTIMASI 1x WRITE UNTUK MENYIMPAN / MENGIMPOR 50 SOAL DALAM 1 DOKUMEN
       // =========================================================================
       async simpanButirSoal(data) {
-        const idU = String(data.id_ujian).trim();
-        const ref = doc(db, "soal_paket", idU);
-        let list = cacheSoalPaket[idU];
-        if (!list) {
+          const idU = String(data.id_ujian).trim();
+          const ref = doc(db, "soal_paket", idU);
           const snap = await getDoc(ref);
-          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
-        }
+          const list = snap.exists() ? (snap.data().daftar_soal || []) : [];
 
-        const baru = [...list, {
-          id_soal: "SOAL-" + Date.now().toString().slice(-6),
-          id_ujian: idU,
-          nomor: Date.now(),
-          tipe_soal: data.tipe_soal,
-          pertanyaan: data.pertanyaan,
-          url_gambar: data.url_gambar || "",
-          data_opsi: data.data_opsi || {},
-          kunci_jawaban: data.kunci_jawaban,
-          bobot_nilai: Number(data.bobot_nilai) || 1,
-          capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
-        }];
-
-        await setDoc(ref, { id_ujian: idU, daftar_soal: baru }, { merge: true });
-        cacheSoalPaket[idU] = baru;
-        return { success: true, message: "Soal (" + data.tipe_soal + ") berhasil disimpan!" };
-      },
-
-      async updateButirSoal(data) {
-        const idU = String(data.id_ujian).trim();
-        const ref = doc(db, "soal_paket", idU);
-        let list = cacheSoalPaket[idU];
-        if (!list) {
-          const snap = await getDoc(ref);
-          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
-        }
-
-        const diperbarui = list.map(s => {
-          if (s.id_soal !== String(data.id_soal).trim()) return s;
-          return {
-            ...s,
+          list.push({
+            id_soal: "SOAL-" + Date.now().toString().slice(-6),
+            id_ujian: idU,
+            nomor: Date.now(),
             tipe_soal: data.tipe_soal,
             pertanyaan: data.pertanyaan,
             url_gambar: data.url_gambar || "",
@@ -1162,62 +1132,78 @@
             kunci_jawaban: data.kunci_jawaban,
             bobot_nilai: Number(data.bobot_nilai) || 1,
             capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
-          };
-        });
+          });
 
-        await setDoc(ref, { id_ujian: idU, daftar_soal: diperbarui }, { merge: true });
-        cacheSoalPaket[idU] = diperbarui;
-        return { success: true, message: "Butir soal berhasil diperbarui!" };
-      },
+          await setDoc(ref, { id_ujian: idU, daftar_soal: list }, { merge: true });
+          return { success: true, message: "Soal (" + data.tipe_soal + ") berhasil disimpan!" };
+        },
 
-      // IMPORT 50 SOAL SEKALIGUS = HANYA 1x WRITE OPERASI FIRESTORE
-      async importSoalMassal(idUjian, daftarSoal) {
-        const idU = String(idUjian).trim();
-        const ref = doc(db, "soal_paket", idU);
-        let list = cacheSoalPaket[idU];
-        if (!list) {
+        async updateButirSoal(data) {
+          const idU = String(data.id_ujian).trim();
+          const ref = doc(db, "soal_paket", idU);
           const snap = await getDoc(ref);
-          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
-        }
+          if (!snap.exists()) return { success: false, message: "Paket soal tidak ditemukan." };
 
-        const tambahan = daftarSoal.map((item, idx) => {
-          const tipe = String(item.tipe_soal || "PG").trim().toUpperCase();
-          let dataOpsi = {}, kunciJawaban = "";
-          if (tipe === "PG" || tipe === "PG_KOMPLEKS") {
-            dataOpsi = { A: String(item.opsi_a || ""), B: String(item.opsi_b || ""), C: String(item.opsi_c || ""), D: String(item.opsi_d || "") };
-            kunciJawaban = tipe === "PG" ? String(item.kunci || "A").trim().toUpperCase() : String(item.kunci || "").split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
-          } else if (tipe === "MENJODOHKAN") {
-            const kiri = [], kanan = [], kunciMap = {};
-            String(item.kunci || "").split(";").forEach(pair => {
-              const idxEq = pair.indexOf("=");
-              if (idxEq !== -1) {
-                const k = pair.substring(0, idxEq).trim(), v = pair.substring(idxEq + 1).trim();
-                if (k && v) { kiri.push(k); kanan.push(v); kunciMap[k] = v; }
-              }
+          const list = (snap.data().daftar_soal || []).map(s => {
+            if (s.id_soal !== String(data.id_soal).trim()) return s;
+            return {
+              ...s,
+              tipe_soal: data.tipe_soal,
+              pertanyaan: data.pertanyaan,
+              url_gambar: data.url_gambar || "",
+              data_opsi: data.data_opsi || {},
+              kunci_jawaban: data.kunci_jawaban,
+              bobot_nilai: Number(data.bobot_nilai) || 1,
+              capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
+            };
+          });
+
+          await updateDoc(ref, { daftar_soal: list });
+          return { success: true, message: "Butir soal berhasil diperbarui!" };
+        },
+
+        async importSoalMassal(idUjian, daftarSoal) {
+          const idU = String(idUjian).trim();
+          const ref = doc(db, "soal_paket", idU);
+          const snap = await getDoc(ref);
+          const list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+
+          daftarSoal.forEach((item, idx) => {
+            const tipe = String(item.tipe_soal || "PG").trim().toUpperCase();
+            let dataOpsi = {}, kunciJawaban = "";
+            if (tipe === "PG" || tipe === "PG_KOMPLEKS") {
+              dataOpsi = { A: String(item.opsi_a || ""), B: String(item.opsi_b || ""), C: String(item.opsi_c || ""), D: String(item.opsi_d || "") };
+              kunciJawaban = tipe === "PG" ? String(item.kunci || "A").trim().toUpperCase() : String(item.kunci || "").split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
+            } else if (tipe === "MENJODOHKAN") {
+              const kiri = [], kanan = [], kunciMap = {};
+              String(item.kunci || "").split(";").forEach(pair => {
+                const idxEq = pair.indexOf("=");
+                if (idxEq !== -1) {
+                  const k = pair.substring(0, idxEq).trim(), v = pair.substring(idxEq + 1).trim();
+                  if (k && v) { kiri.push(k); kanan.push(v); kunciMap[k] = v; }
+                }
+              });
+              if (item.opsi_a) String(item.opsi_a).split("|").forEach(p => { if (p.trim()) kanan.push(p.trim()); });
+              dataOpsi = { kiri, kanan: kanan.sort(() => Math.random() - 0.5) };
+              kunciJawaban = kunciMap;
+            }
+            list.push({
+              id_soal: "SOAL-" + (Date.now() + idx).toString().slice(-7) + "-" + idx,
+              id_ujian: idU,
+              nomor: Date.now() + idx,
+              tipe_soal: tipe,
+              pertanyaan: String(item.pertanyaan || "").trim(),
+              url_gambar: String(item.url_gambar || "").trim(),
+              data_opsi: dataOpsi,
+              kunci_jawaban: kunciJawaban,
+              bobot_nilai: Number(item.bobot_nilai) || 2,
+              capaian_pembelajaran: String(item.capaian_pembelajaran || "").trim()
             });
-            if (item.opsi_a) String(item.opsi_a).split("|").forEach(p => { if (p.trim()) kanan.push(p.trim()); });
-            dataOpsi = { kiri, kanan: kanan.sort(() => Math.random() - 0.5) };
-            kunciJawaban = kunciMap;
-          }
-          return {
-            id_soal: "SOAL-" + (Date.now() + idx).toString().slice(-7) + "-" + idx,
-            id_ujian: idU,
-            nomor: Date.now() + idx,
-            tipe_soal: tipe,
-            pertanyaan: String(item.pertanyaan || "").trim(),
-            url_gambar: String(item.url_gambar || "").trim(),
-            data_opsi: dataOpsi,
-            kunci_jawaban: kunciJawaban,
-            bobot_nilai: Number(item.bobot_nilai) || 2,
-            capaian_pembelajaran: String(item.capaian_pembelajaran || "").trim()
-          };
-        });
+          });
 
-        const gabungan = [...list, ...tambahan];
-        await setDoc(ref, { id_ujian: idU, daftar_soal: gabungan }, { merge: true });
-        cacheSoalPaket[idU] = gabungan;
-        return { success: true, message: `Berhasil mengimpor ${tambahan.length} soal sekaligus dalam 1x Write!` };
-      },
+          await setDoc(ref, { id_ujian: idU, daftar_soal: list }, { merge: true });
+          return { success: true, message: `Berhasil mengimpor ${daftarSoal.length} soal sekaligus dalam 1 write!` };
+        },
 
       // SIMPAN BANYAK SOAL DARI DRAFT LOKAL SEKALIGUS (1x WRITE)
       async simpanBatchDraftSoal(idUjian, daftarDraft) {
@@ -1244,27 +1230,21 @@
 
       // GURU MEMBACA 50 SOAL = HANYA 1x READ
       async getSoalByUjianGuru(idUjian) {
-        if (!idUjian) return [];
-        const idU = String(idUjian).trim();
-        const snap = await getDoc(doc(db, "soal_paket", idU));
-        const list = snap.exists() ? (snap.data().daftar_soal || []) : [];
-        cacheSoalPaket[idU] = list;
-        return list;
-      },
+          if (!idUjian) return [];
+          const snap = await getDoc(doc(db, "soal_paket", String(idUjian).trim()));
+          return snap.exists() ? (snap.data().daftar_soal || []) : [];
+        },
 
-      async hapusButirSoal(idSoal) {
-        const idU = String(document.getElementById("g-select-ujian").value).trim();
-        const ref = doc(db, "soal_paket", idU);
-        let list = cacheSoalPaket[idU];
-        if (!list) {
+        async hapusButirSoal(idSoal) {
+          const idU = String(document.getElementById("g-select-ujian").value).trim();
+          const ref = doc(db, "soal_paket", idU);
           const snap = await getDoc(ref);
-          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
-        }
-        const sisa = list.filter(s => s.id_soal !== String(idSoal).trim());
-        await setDoc(ref, { id_ujian: idU, daftar_soal: sisa }, { merge: true });
-        cacheSoalPaket[idU] = sisa;
-        return { success: true, message: "Soal berhasil dihapus!" };
-      },
+          if (snap.exists()) {
+            const list = (snap.data().daftar_soal || []).filter(s => s.id_soal !== String(idSoal).trim());
+            await updateDoc(ref, { daftar_soal: list });
+          }
+          return { success: true, message: "Soal berhasil dihapus!" };
+        },
 
       async getDaftarSiswa(idGuruPeminta) {
         if (!(await isAdminGuru(idGuruPeminta))) return [];
@@ -1363,18 +1343,14 @@
       },
 
       async getRekapNilaiByUjian(idUjian) {
-        const idU = String(idUjian).trim();
-        let semuaSoal = cacheSoalPaket[idU];
-        if (!semuaSoal) {
+          const idU = String(idUjian).trim();
           const snapSoal = await getDoc(doc(db, "soal_paket", idU));
-          semuaSoal = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
-          cacheSoalPaket[idU] = semuaSoal;
-        }
-        const soalEsai = semuaSoal.filter(s => String(s.tipe_soal).toUpperCase() === "ESAI");
-        const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_ujian", "==", idU)));
-        const hasil = snapHasil.docs.map(d => ({ id_hasil: d.id, ...d.data() }));
-        return { hasil, soalEsai, semuaSoal };
-      },
+          const semuaSoal = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
+          const soalEsai = semuaSoal.filter(s => String(s.tipe_soal).toUpperCase() === "ESAI");
+          const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_ujian", "==", idU)));
+          const hasil = snapHasil.docs.map(d => ({ id_hasil: d.id, ...d.data() }));
+          return { hasil, soalEsai, semuaSoal };
+        },
 
       async simpanNilaiEsaiGuru(idHasil, tambahanSkorEsai) {
         const ref = doc(db, "hasil", String(idHasil).trim());
@@ -1427,85 +1403,87 @@
       // OPTIMASI 1x READ UNTUK MURID MENGERJAKAN 50 SOAL (+ KOREKSI DARI CACHE)
       // =========================================================================
       async getSoalUjian(idUjian, idSiswa) {
-        const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
-        const cekHasil = await getDoc(doc(db, "hasil", `${idU}_${idS}`));
-        if (cekHasil.exists()) return { error: true, message: "Kamu sudah mengerjakan ujian ini sebelumnya!" };
+          const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
+          const cekHasil = await getDoc(doc(db, "hasil", `${idU}_${idS}`));
+          if (cekHasil.exists()) return { error: true, message: "Kamu sudah mengerjakan ujian ini sebelumnya!" };
 
-        // Update status monitoring menggunakan dot-notation (tanpa perlu baca dokumen monitoring)
-        await setDoc(doc(db, "monitoring", idU), {
-          siswa: {
-            [idS]: {
-              status: "SEDANG",
-              waktu_mulai: new Date().toISOString(),
-              jumlah_pelanggaran: 0,
-              catatan_pelanggaran: ""
-            }
-          }
-        }, { merge: true });
-
-        // HANYA 1x READ DOKUMEN `soal_paket` UNTUK MENGAMBIL SEMUA 50 SOAL
-        const snapSoal = await getDoc(doc(db, "soal_paket", idU));
-        const rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
-        cacheSoalPaket[idU] = rawList; // Simpan ke cache memori untuk koreksi saat submit (0 read tambahan)
-
-        const listSoal = rawList.map(s => ({
-          id_soal: s.id_soal,
-          tipe_soal: s.tipe_soal,
-          pertanyaan: s.pertanyaan,
-          url_gambar: s.url_gambar,
-          data_opsi: s.data_opsi || {}
-        }));
-        return { error: false, soal: listSoal };
-      },
-
-      async submitJawabanUjian(payload) {
-        const idU = String(payload.id_ujian).trim(), idS = String(payload.id_siswa).trim(), idHasil = `${idU}_${idS}`;
-        const cekHasil = await getDoc(doc(db, "hasil", idHasil));
-        if (cekHasil.exists()) return { success: false, message: "Jawaban ditolak: Ujian ini sudah pernah kamu kumpulkan!" };
-
-        // Gunakan cacheSoalPaket di memori (0 read), atau fallback 1x read jika halaman sempat di-refresh
-        let rawList = cacheSoalPaket[idU];
-        if (!rawList) {
+          // HANYA 1 READ UNTUK MENGAMBIL SEMUA SOAL PAKET
           const snapSoal = await getDoc(doc(db, "soal_paket", idU));
-          rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
-          cacheSoalPaket[idU] = rawList;
-        }
-
-        let benar = 0, salah = 0, totalNilai = 0, adaEsai = false;
-        rawList.forEach(s => {
-          const jawab = payload.jawaban[s.id_soal], bobot = Number(s.bobot_nilai || 0);
-          if (s.tipe_soal === "ESAI") { adaEsai = true; }
-          else if (s.tipe_soal === "PG") {
-            if (jawab && String(jawab).trim() === String(s.kunci_jawaban).trim()) { benar++; totalNilai += bobot; } else { salah++; }
-          } else if (s.tipe_soal === "PG_KOMPLEKS") {
-            const kunciArr = (Array.isArray(s.kunci_jawaban) ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "[]")).sort();
-            const jawabArr = Array.isArray(jawab) ? [...jawab].sort() : [];
-            if (kunciArr.length > 0 && JSON.stringify(kunciArr) === JSON.stringify(jawabArr)) { benar++; totalNilai += bobot; } else { salah++; }
-          } else if (s.tipe_soal === "MENJODOHKAN") {
-            const kunciObj = typeof s.kunci_jawaban === "object" ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "{}");
-            const jwbObj = (jawab && typeof jawab === "object") ? jawab : {};
-            const keys = Object.keys(kunciObj).filter(k => String(kunciObj[k] || "").trim() !== "");
-            let cocok = 0;
-            keys.forEach(k => { if (String(jwbObj[k] || "").trim() !== "" && String(jwbObj[k]).trim() === String(kunciObj[k]).trim()) cocok++; });
-            totalNilai += keys.length > 0 ? (cocok / keys.length) * bobot : 0;
-            if (keys.length > 0 && cocok === keys.length) benar++; else salah++;
+          const rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
+          if (rawList.length === 0) {
+            return { error: true, message: "Soal ujian belum tersedia atau belum dipublikasikan oleh guru." };
           }
-        });
 
-        await setDoc(doc(db, "hasil", idHasil), {
-          id_hasil: idHasil, waktu_submit: new Date().toISOString(), id_ujian: idU, id_siswa: idS,
-          nama_siswa: payload.nama_siswa, kelas: payload.kelas, jawaban_siswa: JSON.stringify(payload.jawaban),
-          jumlah_benar: benar, jumlah_salah: salah, nilai_akhir: totalNilai, status_koreksi: adaEsai ? "MENUNGGU_KOREKSI_ESAI" : "SELESAI"
-        });
+          // Simpan cache soal lengkap di memori browser siswa agar koreksi 0 read tambahan
+          window._cacheSoalPaketSiswa = { idUjian: idU, list: rawList };
 
-        await setDoc(doc(db, "monitoring", idU), {
-          siswa: {
-            [idS]: { status: "SELESAI", nilai_akhir: totalNilai }
+          const monRef = doc(db, "monitoring", idU);
+          await setDoc(monRef, {
+            siswa: {
+              [idS]: { status: "SEDANG", waktu_mulai: new Date().toISOString(), jumlah_pelanggaran: 0, catatan_pelanggaran: "" }
+            }
+          }, { merge: true });
+
+          const listSoal = rawList.map(s => ({
+            id_soal: s.id_soal,
+            tipe_soal: s.tipe_soal,
+            pertanyaan: s.pertanyaan,
+            url_gambar: s.url_gambar,
+            data_opsi: s.data_opsi || {}
+          }));
+          return { error: false, soal: listSoal };
+        },
+
+        async submitJawabanUjian(payload) {
+          const idU = String(payload.id_ujian).trim(), idS = String(payload.id_siswa).trim(), idHasil = `${idU}_${idS}`;
+          const cekHasil = await getDoc(doc(db, "hasil", idHasil));
+          if (cekHasil.exists()) return { success: false, message: "Jawaban ditolak: Ujian ini sudah pernah kamu kumpulkan!" };
+
+          // Gunakan cache soal di memori (0 read), fallback 1 read jika halaman sempat ter-refresh
+          let rawList = [];
+          if (window._cacheSoalPaketSiswa && window._cacheSoalPaketSiswa.idUjian === idU) {
+            rawList = window._cacheSoalPaketSiswa.list;
+          } else {
+            const snapSoal = await getDoc(doc(db, "soal_paket", idU));
+            rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
           }
-        }, { merge: true });
 
-        return { success: true, benar, salah, nilai: totalNilai, adaEsai };
-      },
+          let benar = 0, salah = 0, totalNilai = 0, adaEsai = false;
+          rawList.forEach(s => {
+            const jawab = payload.jawaban[s.id_soal], bobot = Number(s.bobot_nilai || 0);
+            if (s.tipe_soal === "ESAI") { adaEsai = true; }
+            else if (s.tipe_soal === "PG") {
+              if (jawab && String(jawab).trim() === String(s.kunci_jawaban).trim()) { benar++; totalNilai += bobot; } else { salah++; }
+            } else if (s.tipe_soal === "PG_KOMPLEKS") {
+              const kunciArr = (Array.isArray(s.kunci_jawaban) ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "[]")).sort();
+              const jawabArr = Array.isArray(jawab) ? [...jawab].sort() : [];
+              if (kunciArr.length > 0 && JSON.stringify(kunciArr) === JSON.stringify(jawabArr)) { benar++; totalNilai += bobot; } else { salah++; }
+            } else if (s.tipe_soal === "MENJODOHKAN") {
+              const kunciObj = typeof s.kunci_jawaban === "object" ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "{}");
+              const jwbObj = (jawab && typeof jawab === "object") ? jawab : {};
+              const keys = Object.keys(kunciObj).filter(k => String(kunciObj[k] || "").trim() !== "");
+              let cocok = 0;
+              keys.forEach(k => { if (String(jwbObj[k] || "").trim() !== "" && String(jwbObj[k]).trim() === String(kunciObj[k]).trim()) cocok++; });
+              totalNilai += keys.length > 0 ? (cocok / keys.length) * bobot : 0;
+              if (keys.length > 0 && cocok === keys.length) benar++; else salah++;
+            }
+          });
+
+          await setDoc(doc(db, "hasil", idHasil), {
+            id_hasil: idHasil, waktu_submit: new Date().toISOString(), id_ujian: idU, id_siswa: idS,
+            nama_siswa: payload.nama_siswa, kelas: payload.kelas, jawaban_siswa: JSON.stringify(payload.jawaban),
+            jumlah_benar: benar, jumlah_salah: salah, nilai_akhir: totalNilai, status_koreksi: adaEsai ? "MENUNGGU_KOREKSI_ESAI" : "SELESAI"
+          });
+
+          const monRef = doc(db, "monitoring", idU);
+          await setDoc(monRef, {
+            siswa: {
+              [idS]: { status: "SELESAI", nilai_akhir: totalNilai }
+            }
+          }, { merge: true });
+
+          return { success: true, benar, salah, nilai: totalNilai, adaEsai };
+        },
 
       async laporPelanggaranSiswa(idUjian, idSiswa, jumlahPelanggaran, alasanTerakhir) {
         const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
