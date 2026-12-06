@@ -568,7 +568,7 @@
                   <option value="BELUM">Belum Mengerjakan</option>
                   <option value="SELESAI">Sudah Selesai</option>
                 </select>
-                <button type="button" onclick="muatMonitoringSiswa()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg">
+                <button type="button" onclick="refreshMonitoringSiswa()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg">
                   Refresh Status
                 </button>
               </div>
@@ -2860,6 +2860,8 @@
 
     function refreshRekapNilaiGuru() {
       muatRekapNilaiGuru();
+    }
+    function refreshMonitoringSiswa() {
       muatMonitoringSiswa();
     }
 
