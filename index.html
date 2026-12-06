@@ -413,8 +413,30 @@
 
           <!-- DAFTAR SOAL -->
           <div class="bg-white p-6 rounded-2xl shadow">
+            <!-- PANEL DRAFT SOAL LOKAL (0 WRITE SEBELUM DIKIRIM KE SERVER) -->
+            <div id="g-draft-soal-panel" class="hidden-view mb-6 p-4 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2 border-b border-amber-200 pb-2.5">
+                <div>
+                  <h3 class="font-bold text-base text-amber-900 flex items-center gap-2">
+                    <span>📝 Draft Soal Lokal (Belum Terkirim ke Server)</span>
+                    <span id="g-total-draft-badge" class="bg-amber-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0 Draft</span>
+                  </h3>
+                  <p class="text-xs text-amber-800 mt-0.5">Semua soal yang ditambahkan 1 per 1 disimpan di browser . Klik tombol di samping untuk mengirim semuanya sekaligus.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="hapusSemuaDraftSoal()" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-2 rounded-lg transition">
+                    🗑️ Kosongkan Draft
+                  </button>
+                  <button type="button" onclick="kirimSemuaDraftKeServer()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg shadow transition">
+                    🚀 Kirim Semua ke Server
+                  </button>
+                </div>
+              </div>
+              <div id="g-list-draft-container" class="space-y-2.5"></div>
+            </div>
+
             <div class="flex justify-between items-center border-b pb-3 mb-4">
-              <h2 class="text-xl font-bold text-slate-800">Daftar Soal pada Paket Ujian Terpilih</h2>
+              <h2 class="text-xl font-bold text-slate-800">Daftar Soal Tersimpan di Server</h2>
               <span id="g-total-soal-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">0 Soal</span>
             </div>
             <div id="g-list-soal-container" class="space-y-3">
@@ -1197,6 +1219,29 @@
         return { success: true, message: `Berhasil mengimpor ${tambahan.length} soal sekaligus dalam 1x Write!` };
       },
 
+      // SIMPAN BANYAK SOAL DARI DRAFT LOKAL SEKALIGUS (1x WRITE)
+      async simpanBatchDraftSoal(idUjian, daftarDraft) {
+        const idU = String(idUjian).trim();
+        const ref = doc(db, "soal_paket", idU);
+        let list = cacheSoalPaket[idU];
+        if (!list) {
+          const snap = await getDoc(ref);
+          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+        }
+
+        const siapKirim = daftarDraft.map((item, idx) => ({
+          ...item,
+          id_soal: "SOAL-" + (Date.now() + idx).toString().slice(-7) + "-" + idx,
+          id_ujian: idU,
+          nomor: Date.now() + idx
+        }));
+
+        const gabungan = [...list, ...siapKirim];
+        await setDoc(ref, { id_ujian: idU, daftar_soal: gabungan }, { merge: true });
+        cacheSoalPaket[idU] = gabungan;
+        return { success: true, message: `Berhasil mengirim ${siapKirim.length} soal dari draft ke server dalam 1x Write!` };
+      },
+
       // GURU MEMBACA 50 SOAL = HANYA 1x READ
       async getSoalByUjianGuru(idUjian) {
         if (!idUjian) return [];
@@ -1749,6 +1794,7 @@
     let timerInterval = null;
     let cachedUjianGuru = [];
     let cachedSoalGuru = [];
+    let draftSoalMap = {};
     let cachedDaftarSiswa = [];
     let cachedDaftarGuru = [];
     let cachedRekapHasil = [];
@@ -2024,8 +2070,8 @@
 
     function resetFormSoal() {
       document.getElementById('g-edit-id-soal').value = '';
-      document.getElementById('form-soal-title').innerText = 'Tambah Butir Soal ke Bank Soal';
-      document.getElementById('btn-submit-soal').innerText = 'Simpan Soal ke Bank Soal';
+      document.getElementById('form-soal-title').innerText = 'Tambah Butir Soal ke Draft Lokal';
+      document.getElementById('btn-submit-soal').innerText = '+ Tambah ke Draft';
       document.getElementById('btn-batal-edit-soal').classList.add('hidden-view');
       document.getElementById('g-pertanyaan').value = '';
       hapusGambarSoal();
@@ -2033,6 +2079,189 @@
       ['a','b','c','d'].forEach(k => document.getElementById(`g-opsi-${k}`).value = '');
       document.querySelectorAll('input[name="kunci_kompleks"]').forEach(cb => cb.checked = false);
       resetBarisJodoh(3);
+    }
+
+    function muatDraftDariStorage() {
+      try {
+        const raw = localStorage.getItem('cbt_mts_draft_soal');
+        draftSoalMap = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        draftSoalMap = {};
+      }
+    }
+
+    function simpanDraftKeStorage() {
+      try {
+        localStorage.setItem('cbt_mts_draft_soal', JSON.stringify(draftSoalMap));
+      } catch (e) {}
+    }
+
+    function renderDaftarDraftSoal() {
+      const idUjian = document.getElementById('g-select-ujian').value;
+      const panel = document.getElementById('g-draft-soal-panel');
+      const container = document.getElementById('g-list-draft-container');
+      const badge = document.getElementById('g-total-draft-badge');
+
+      const listDraft = idUjian ? (draftSoalMap[idUjian] || []) : [];
+      if (!idUjian || listDraft.length === 0) {
+        panel.classList.add('hidden-view');
+        return;
+      }
+
+      panel.classList.remove('hidden-view');
+      badge.innerText = `${listDraft.length} Draft`;
+      container.innerHTML = listDraft.map((s, idx) => `
+        <div class="p-3.5 border border-amber-300 rounded-xl bg-white flex flex-col md:flex-row justify-between gap-3 shadow-xs">
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-xs bg-amber-600 text-white px-2 py-0.5 rounded">Draft #${idx + 1}</span>
+              <span class="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${s.tipe_soal}</span>
+              <span class="text-xs font-semibold text-emerald-700">Bobot: ${s.bobot_nilai}</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-800">${s.pertanyaan}</p>
+            <p class="text-xs text-slate-500"><b>Kunci:</b> ${s.tipe_soal === 'ESAI' ? '<i>Koreksi Manual</i>' : (typeof s.kunci_jawaban === 'object' ? JSON.stringify(s.kunci_jawaban) : s.kunci_jawaban)}</p>
+          </div>
+          <div class="flex items-start gap-2 shrink-0">
+            <button type="button" onclick="bukaEditSoal('${s.id_soal}')" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold px-3 py-1.5 rounded-lg">Edit</button>
+            <button type="button" onclick="hapusButirDraftSoal('${s.id_soal}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-semibold px-3 py-1.5 rounded-lg">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function hapusButirDraftSoal(idDraft) {
+      const idUjian = document.getElementById('g-select-ujian').value;
+      if (!idUjian || !draftSoalMap[idUjian]) return;
+      draftSoalMap[idUjian] = draftSoalMap[idUjian].filter(item => item.id_soal !== idDraft);
+      simpanDraftKeStorage();
+      renderDaftarDraftSoal();
+    }
+
+    function hapusSemuaDraftSoal() {
+      const idUjian = document.getElementById('g-select-ujian').value;
+      if (!idUjian) return;
+      tampilKonfirmasi('Yakin ingin menghapus seluruh draft soal pada paket ujian ini?', 'Kosongkan Draft?', 'Ya, Hapus Semua', () => {
+        delete draftSoalMap[idUjian];
+        simpanDraftKeStorage();
+        renderDaftarDraftSoal();
+      });
+    }
+
+    async function kirimSemuaDraftKeServer() {
+      const idUjian = document.getElementById('g-select-ujian').value;
+      const listDraft = idUjian ? (draftSoalMap[idUjian] || []) : [];
+      if (!idUjian || listDraft.length === 0) return tampilPesan('Tidak ada draft soal untuk dikirim.', 'peringatan');
+
+      tampilKonfirmasi(`Kirim ${listDraft.length} soal dari draft ke server sekarang?`, 'Kirim Draft ke Server?', 'Ya, Kirim Sekarang', async () => {
+        showLoading(true);
+        try {
+          const res = await window.CBT_DB.simpanBatchDraftSoal(idUjian, listDraft);
+          showLoading(false);
+          delete draftSoalMap[idUjian];
+          simpanDraftKeStorage();
+          renderDaftarDraftSoal();
+          tampilPesan(res.message, 'sukses');
+          muatSoalGuru();
+        } catch (err) {
+          showLoading(false);
+          tampilPesan('Gagal mengirim draft ke server: ' + err.message, 'error');
+        }
+      });
+    }
+
+    function bukaEditSoal(idSoal) {
+      const idUjian = document.getElementById('g-select-ujian').value;
+      const isDraft = String(idSoal).startsWith('DRAFT-');
+      const s = isDraft
+        ? (draftSoalMap[idUjian] || []).find(item => item.id_soal === idSoal)
+        : cachedSoalGuru.find(item => item.id_soal === idSoal);
+      if (!s) return;
+      resetFormSoal();
+      document.getElementById('g-edit-id-soal').value = s.id_soal;
+      document.getElementById('form-soal-title').innerText = isDraft ? 'Edit Butir Soal Draft' : 'Edit Butir Soal Server';
+      document.getElementById('btn-submit-soal').innerText = isDraft ? 'Simpan Perubahan Draft' : 'Simpan Perubahan ke Server';
+      document.getElementById('btn-batal-edit-soal').classList.remove('hidden-view');
+      document.getElementById('g-tipe-soal').value = s.tipe_soal;
+      ubahFormTipeSoal();
+      document.getElementById('g-bobot').value = s.bobot_nilai;
+      document.getElementById('g-pertanyaan').value = s.pertanyaan;
+      document.getElementById('g-gambar').value = s.url_gambar || '';
+      pratinjauGambarSoal(s.url_gambar || '');
+      document.getElementById('g-capaian-pembelajaran').value = s.capaian_pembelajaran || '';
+      const opsi = s.data_opsi || {};
+      if (s.tipe_soal === 'PG' || s.tipe_soal === 'PG_KOMPLEKS') {
+        document.getElementById('g-opsi-a').value = opsi.A || '';
+        document.getElementById('g-opsi-b').value = opsi.B || '';
+        document.getElementById('g-opsi-c').value = opsi.C || '';
+        document.getElementById('g-opsi-d').value = opsi.D || '';
+        if (s.tipe_soal === 'PG') document.getElementById('g-kunci-pg').value = s.kunci_jawaban;
+        else document.querySelectorAll('input[name="kunci_kompleks"]').forEach(cb => cb.checked = (s.kunci_jawaban || []).includes(cb.value));
+      } else if (s.tipe_soal === 'MENJODOHKAN') {
+        const container = document.getElementById('container-baris-jodoh');
+        container.innerHTML = '';
+        Object.entries(s.kunci_jawaban || {}).forEach(([kiri, kanan]) => tambahBarisJodoh(kiri, kanan));
+      }
+      document.getElementById('form-soal-title').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function handleSimpanAtauUpdateSoal(e) {
+      e.preventDefault();
+      const idUjian = document.getElementById('g-select-ujian').value;
+      if (!idUjian) return tampilPesan('Pilih paket ujian terlebih dahulu!', 'error');
+      const editIdSoal = document.getElementById('g-edit-id-soal').value;
+      const tipe = document.getElementById('g-tipe-soal').value;
+      let dataOpsi = {}, kunciJawaban = '';
+
+      if (tipe === 'PG' || tipe === 'PG_KOMPLEKS') {
+        dataOpsi = { A: document.getElementById('g-opsi-a').value, B: document.getElementById('g-opsi-b').value, C: document.getElementById('g-opsi-c').value, D: document.getElementById('g-opsi-d').value };
+        kunciJawaban = tipe === 'PG' ? document.getElementById('g-kunci-pg').value : Array.from(document.querySelectorAll('input[name="kunci_kompleks"]:checked')).map(cb => cb.value);
+      } else if (tipe === 'MENJODOHKAN') {
+        let kiri = [], kanan = [], kunciMap = {};
+        document.querySelectorAll('#container-baris-jodoh .baris-jodoh').forEach(baris => {
+          const k = baris.querySelector('.jodoh-kiri').value.trim(), v = baris.querySelector('.jodoh-kanan').value.trim();
+          if (k && v) { kiri.push(k); kanan.push(v); kunciMap[k] = v; }
+        });
+        const pengecohRaw = (document.getElementById('jodoh-pengecoh')?.value || '').trim();
+        if (pengecohRaw) {
+          pengecohRaw.split('|').forEach(p => { if (p.trim()) kanan.push(p.trim()); });
+        }
+        dataOpsi = { kiri, kanan: kanan.sort(() => Math.random() - 0.5) };
+        kunciJawaban = kunciMap;
+      }
+
+      const payload = {
+        id_soal: editIdSoal, id_ujian: idUjian, tipe_soal: tipe,
+        pertanyaan: document.getElementById('g-pertanyaan').value,
+        url_gambar: document.getElementById('g-gambar').value,
+        capaian_pembelajaran: document.getElementById('g-capaian-pembelajaran').value.trim(),
+        data_opsi: dataOpsi, kunci_jawaban: kunciJawaban, bobot_nilai: Number(document.getElementById('g-bobot').value) || 1
+      };
+
+      // JIKA EDIT SOAL YANG SUDAH ADA DI SERVER -> UPDATE LANGSUNG KE SERVER
+      if (editIdSoal && !String(editIdSoal).startsWith('DRAFT-')) {
+        const res = await window.CBT_DB.updateButirSoal(payload);
+        tampilPesan(res.message, 'sukses');
+        resetFormSoal();
+        muatSoalGuru();
+        return;
+      }
+
+      // JIKA TAMBAH BARU ATAU EDIT DRAFT -> SIMPAN KE DRAFT LOKAL (0 WRITE)
+      if (!draftSoalMap[idUjian]) draftSoalMap[idUjian] = [];
+      if (editIdSoal && String(editIdSoal).startsWith('DRAFT-')) {
+        draftSoalMap[idUjian] = draftSoalMap[idUjian].map(item => item.id_soal === editIdSoal ? { ...payload } : item);
+        tampilPesan('Perubahan soal pada draft lokal disimpan !', 'sukses');
+      } else {
+        draftSoalMap[idUjian].push({
+          ...payload,
+          id_soal: 'DRAFT-' + Date.now()
+        });
+        tampilPesan(`Soal ditambahkan ke Draft Lokal (${draftSoalMap[idUjian].length} draft menunggu dikirim).`, 'sukses');
+      }
+
+      simpanDraftKeStorage();
+      resetFormSoal();
+      renderDaftarDraftSoal();
     }
 
     function bukaEditSoal(idSoal) {
@@ -2148,6 +2377,7 @@
       const idUjian = document.getElementById('g-select-ujian').value;
       const container = document.getElementById('g-list-soal-container');
       const badge = document.getElementById('g-total-soal-badge');
+      renderDaftarDraftSoal();
       if (!idUjian) return;
       cachedSoalGuru = await window.CBT_DB.getSoalByUjianGuru(idUjian);
       badge.innerText = `${cachedSoalGuru.length} Soal`;
@@ -2902,6 +3132,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      muatDraftDariStorage();
+      resetFormSoal();
       try {
         const savedRole = localStorage.getItem('cbt_mts_role');
         const savedUser = localStorage.getItem('cbt_mts_user');
