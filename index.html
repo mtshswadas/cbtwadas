@@ -79,7 +79,7 @@
         </div>
       </div>
 
-      <form onsubmit="handleLogin(event)" class="space-y-4">
+      <form onsubmit="(event)" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1">NISN / Username</label>
           <input type="text" id="login-username" required placeholder="Masukkan NISN atau Username" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
@@ -1860,7 +1860,7 @@
     function isiLoginDemo(user, pass) {
       document.getElementById('login-username').value = user;
       document.getElementById('login-password').value = pass;
-      handleLogin(new Event('submit'));
+      (new Event('submit'));
     }
 
     function tampilPesan(pesan, tipe = 'info', judulCustom = '', callbackTutup = null) {
@@ -2051,6 +2051,8 @@
 
         currentRole = res.role;
         currentUser = res.user;
+		localStorage.setItem('cbt_mts_role', currentRole);
+        localStorage.setItem('cbt_mts_user', JSON.stringify(currentUser));
         aktifkanTampilanSetelahLogin();
       } catch (err) {
         showLoading(false);
@@ -2063,6 +2065,8 @@
         clearInterval(timerInterval);
         matikanModePengawas();
         currentUser = null;
+		localStorage.removeItem('cbt_mts_role');
+        localStorage.removeItem('cbt_mts_user');
         document.getElementById('navbar').classList.add('hidden-view');
         document.getElementById('login-password').value = '';
         showView('view-login');
@@ -3094,6 +3098,20 @@
       }
       const pengecoh = document.getElementById('jodoh-pengecoh');
       if (pengecoh) pengecoh.value = '';
+    }
+	window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedRole = localStorage.getItem('cbt_mts_role');
+        const savedUser = localStorage.getItem('cbt_mts_user');
+        if (savedRole && savedUser) {
+          currentRole = savedRole;
+          currentUser = JSON.parse(savedUser);
+          aktifkanTampilanSetelahLogin();
+        }
+      } catch (err) {
+        localStorage.removeItem('cbt_mts_role');
+        localStorage.removeItem('cbt_mts_user');
+      }
     }
   </script>
 </body>
