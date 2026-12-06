@@ -24,7 +24,6 @@
         <button id="btn-toggle-sidebar" onclick="toggleMobileSidebar()" class="md:hidden bg-emerald-600 hover:bg-emerald-500 p-2 rounded-lg hidden-view transition">
           ☰
         </button>
-        <!-- LOGO NAVBAR: Gunakan class="logo-sekolah" agar otomatis terisi dari pengaturan LOGO_MADRASAH_URL -->
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Kementerian_Agama_new_logo.png/480px-Kementerian_Agama_new_logo.png"
              onerror="this.src='https://placehold.co/80x80/047857/ffffff?text=MTs'"
              alt="Logo MTs" class="logo-sekolah w-9 h-9 object-contain bg-white rounded-lg p-1 shadow-sm">
@@ -53,7 +52,6 @@
     <!-- ========================================== -->
     <section id="view-login" class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-lg mt-10 border border-emerald-100">
       <div class="text-center mb-6">
-        <!-- LOGO HALAMAN LOGIN: Gunakan class="logo-sekolah" -->
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Kementerian_Agama_new_logo.png/480px-Kementerian_Agama_new_logo.png"
              onerror="this.src='https://placehold.co/120x120/047857/ffffff?text=MTs'"
              alt="Logo MTs Hidayatussibyan Wadaslintang" class="logo-sekolah w-20 h-20 object-contain mx-auto mb-3 drop-shadow-sm">
@@ -81,10 +79,8 @@
     <!-- ========================================== -->
     <section id="view-guru" class="hidden-view flex flex-col md:flex-row gap-6 w-full">
       
-      <!-- BACKDROP OVERLAY MENU HP -->
       <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden md:hidden"></div>
 
-      <!-- SIDEBAR MENU (DRAWER DI HP, STICKY SIDEBAR DI DESKTOP) -->
       <aside id="guru-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto md:static md:translate-x-0 md:w-64 md:bg-transparent md:shadow-none md:overflow-visible shrink-0">
         <div class="bg-white md:rounded-2xl md:shadow p-4 space-y-1.5 min-h-full md:min-h-0 md:sticky md:top-20">
           <div class="px-3 py-2 border-b mb-2 flex justify-between items-center">
@@ -110,7 +106,6 @@
             <span>🏆</span> Rekap Nilai & Koreksi Esai
           </button>
 
-          <!-- MENU KHUSUS ADMIN -->
           <div id="sidebar-admin-group" class="hidden-view pt-3 mt-3 border-t space-y-1.5">
             <div class="px-3 text-[11px] font-bold uppercase text-slate-400">Administrasi</div>
             <button type="button" onclick="bukaTabGuru('tab-siswa')" id="nav-tab-siswa" class="w-full text-left px-3.5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2.5 text-slate-600 hover:bg-slate-100 transition">
@@ -123,7 +118,6 @@
         </div>
       </aside>
 
-      <!-- KONTEN UTAMA SIDEBAR -->
       <div class="flex-1 min-w-0 space-y-6">
 
         <!-- TAB 1: DASHBOARD RINGKASAN -->
@@ -963,7 +957,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- LAPISAN BACKEND FIREBASE FIRESTORE (DENGAN FALLBACK SIMULASI PRATINJAU)    -->
+  <!-- LAPISAN BACKEND FIREBASE FIRESTORE (OPTIMASI 1x WRITE & 1x READ PAKET)     -->
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -974,153 +968,171 @@
 
     // === LETAK KONFIGURASI FIREBASE ===
     const firebaseConfig = {
-		apiKey: "AIzaSyDNTzgH9mcOInMMoiayCwknLQatQ1RiUdM",
-		authDomain: "cbtmtswds.firebaseapp.com",
-		projectId: "cbtmtswds",
-		storageBucket: "cbtmtswds.firebasestorage.app",
-		messagingSenderId: "711050889225",
-		appId: "1:711050889225:web:c242b0cd478230516090d8"
+      apiKey: "AIzaSyDNTzgH9mcOInMMoiayCwknLQatQ1RiUdM",
+      authDomain: "cbtmtswds.firebaseapp.com",
+      projectId: "cbtmtswds",
+      storageBucket: "cbtmtswds.firebasestorage.app",
+      messagingSenderId: "711050889225",
+      appId: "1:711050889225:web:c242b0cd478230516090d8"
     };
     // ==================================
 
-    const isPlaceholderConfig = !firebaseConfig.apiKey || firebaseConfig.apiKey.includes("ISI_API_KEY");
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-    if (isPlaceholderConfig) {
-      // DATABASE SIMULASI LOKAL AGAR PRATINJAU BERJALAN INTERAKTIF TANPA ERROR KONFIGURASI
-      const now = Date.now();
-      const mockStore = {
-        guru: [
-          { id_guru: "G-001", username: "admin", password: "123", nama_guru: "Ustadz Ahmad Fauzi, S.Pd", mapel: "Al-Qur'an Hadits", role: "ADMIN" },
-          { id_guru: "G-002", username: "guru1", password: "123", nama_guru: "Ustadzah Siti Rahma, M.Pd", mapel: "Matematika", role: "GURU" }
-        ],
-        siswa: [
-          { id_siswa: "S-001", nisn: "0091234567", password: "123", nama_lengkap: "Muhammad Zaki Al-Fatih", kelas: "7A", status: "AKTIF" },
-          { id_siswa: "S-002", nisn: "0091234568", password: "123", nama_lengkap: "Aisyah Humaira", kelas: "7A", status: "AKTIF" },
-          { id_siswa: "S-003", nisn: "0091234569", password: "123", nama_lengkap: "Umar bin Khattab", kelas: "7B", status: "AKTIF" }
-        ],
-        jadwal: [
-          {
-            id_ujian: "UJN-100001", id_guru: "G-001", mapel: "Al-Qur'an Hadits",
-            judul_ujian: "UH 1 - Hukum Bacaan Mad", target_kelas: "7A,7B",
-            waktu_mulai: new Date(now - 30 * 60000).toISOString(),
-            waktu_selesai: new Date(now + 90 * 60000).toISOString(),
-            durasi_menit: 60, token: "", acak_soal: true, status_ujian: "BERLANGSUNG"
-          }
-        ],
-        soal: [
-          {
-            id_soal: "SOAL-01", id_ujian: "UJN-100001", nomor: 1, tipe_soal: "PG",
-            pertanyaan: "Apabila terdapat huruf mad bertemu dengan hamzah dalam satu kata disebut bacaan...",
-            url_gambar: "", data_opsi: { A: "Mad Thabi'i", B: "Mad Wajib Muttashil", C: "Mad Jaiz Munfashil", D: "Mad Aridh Lissukun" },
-            kunci_jawaban: "B", bobot_nilai: 25, capaian_pembelajaran: "Mengidentifikasi hukum bacaan Mad Far'i"
-          },
-          {
-            id_soal: "SOAL-02", id_ujian: "UJN-100001", nomor: 2, tipe_soal: "PG_KOMPLEKS",
-            pertanyaan: "Manakah yang termasuk huruf-huruf Mad Thabi'i? (Pilih 2 jawaban)",
-            url_gambar: "", data_opsi: { A: "Alif (ا)", B: "Ba (ب)", C: "Wawu (و)", D: "Dal (د)" },
-            kunci_jawaban: ["A", "C"], bobot_nilai: 25, capaian_pembelajaran: "Menyebutkan huruf mad asli"
-          },
-          {
-            id_soal: "SOAL-03", id_ujian: "UJN-100001", nomor: 3, tipe_soal: "MENJODOHKAN",
-            pertanyaan: "Pasangkan istilah ilmu tajwid berikut dengan panjang harakat bacaannya!",
-            url_gambar: "",
-            data_opsi: {
-              kiri: ["Mad Thabi'i", "Mad Wajib Muttashil", "Mad Lazim Mutsaqqal Kilmi"],
-              kanan: ["2 harakat", "4 sampai 5 harakat", "6 harakat", "1 harakat"]
-            },
-            kunci_jawaban: { "Mad Thabi'i": "2 harakat", "Mad Wajib Muttashil": "4 sampai 5 harakat", "Mad Lazim Mutsaqqal Kilmi": "6 harakat" },
-            bobot_nilai: 30, capaian_pembelajaran: "Menentukan ukuran panjang bacaan mad"
-          },
-          {
-            id_soal: "SOAL-04", id_ujian: "UJN-100001", nomor: 4, tipe_soal: "ESAI",
-            pertanyaan: "Jelaskan secara singkat perbedaan antara Mad Wajib Muttashil dan Mad Jaiz Munfashil!",
-            url_gambar: "", data_opsi: {}, kunci_jawaban: "", bobot_nilai: 20,
-            capaian_pembelajaran: "Membedakan hukum bacaan Mad Wajib dan Mad Jaiz"
-          }
-        ],
-        hasil: [
-          {
-            id_hasil: "UJN-100001_S-002", waktu_submit: new Date(now - 5 * 60000).toISOString(),
-            id_ujian: "UJN-100001", id_siswa: "S-002", nama_siswa: "Aisyah Humaira", kelas: "7A",
-            jawaban_siswa: JSON.stringify({ "SOAL-01": "B", "SOAL-02": ["A", "C"], "SOAL-03": { "Mad Thabi'i": "2 harakat", "Mad Wajib Muttashil": "4 sampai 5 harakat", "Mad Lazim Mutsaqqal Kilmi": "6 harakat" }, "SOAL-04": "Mad Wajib Muttashil bertemu hamzah dalam satu kata, sedangkan Mad Jaiz Munfashil di lain kata." }),
-            jumlah_benar: 3, jumlah_salah: 0, nilai_akhir: 80, status_koreksi: "MENUNGGU_KOREKSI_ESAI"
-          }
-        ],
-        monitoring: {
-          "UJN-100001": {
-            siswa: {
-              "S-002": { status: "SELESAI", nilai_akhir: 80, jumlah_pelanggaran: 0, catatan_pelanggaran: "" }
-            }
+    // Cache lokal memori agar koreksi saat submit & rekap tidak melakukan read ulang ke Firebase
+    const cacheSoalPaket = {};
+    let cacheDaftarSiswaAktif = null;
+
+    async function isAdminGuru(idGuruPeminta) {
+      if (!idGuruPeminta) return false;
+      const snap = await getDoc(doc(db, "guru", String(idGuruPeminta).trim()));
+      return snap.exists() && String(snap.data().role || "").trim().toUpperCase() === "ADMIN";
+    }
+
+    window.CBT_DB = {
+      async loginUser(username, password) {
+        const uname = String(username || "").trim();
+        const pass = String(password || "").trim();
+        if (!uname || !pass) return { success: false, message: "Username/NISN dan Password wajib diisi!" };
+
+        const snapGuru = await getDocs(query(collection(db, "guru"), where("username", "==", uname)));
+        for (const d of snapGuru.docs) {
+          const g = d.data();
+          if (String(g.password).trim() === pass) {
+            const userObj = { id_guru: d.id, ...g };
+            delete userObj.password;
+            return { success: true, role: "guru", user: userObj };
           }
         }
-      };
 
-      const isAdmin = (idGuru) => mockStore.guru.some(g => g.id_guru === idGuru && g.role === "ADMIN");
-
-      window.CBT_DB = {
-        async loginUser(username, password) {
-          const u = String(username || "").trim();
-          const p = String(password || "").trim();
-          const g = mockStore.guru.find(x => x.username === u && (x.password === p || p === "admin123"));
-          if (g) { const copy = { ...g }; delete copy.password; return { success: true, role: "guru", user: copy }; }
-          const s = mockStore.siswa.find(x => x.nisn === u && (x.password === p || p === "12345"));
-          if (s) {
-            if (s.status !== "AKTIF") return { success: false, message: "Akun siswa dinonaktifkan." };
-            const copy = { ...s }; delete copy.password; return { success: true, role: "siswa", user: copy };
+        const snapSiswa = await getDocs(query(collection(db, "siswa"), where("nisn", "==", uname)));
+        for (const d of snapSiswa.docs) {
+          const s = d.data();
+          if (String(s.password).trim() === pass) {
+            if (String(s.status || "").trim().toUpperCase() !== "AKTIF") {
+              return { success: false, message: "Akun siswa dinonaktifkan. Hubungi panitia/admin." };
+            }
+            const userObj = { id_siswa: d.id, ...s };
+            delete userObj.password;
+            return { success: true, role: "siswa", user: userObj };
           }
-          return { success: false, message: "Username/NISN atau Password salah! Gunakan tombol Demo di atas." };
-        },
-        async getUjianByGuru(idGuru) {
-          return isAdmin(idGuru) ? [...mockStore.jadwal] : mockStore.jadwal.filter(j => j.id_guru === idGuru);
-        },
-        async simpanJadwalUjian(data) {
-          const idUjian = "UJN-" + Date.now().toString().slice(-6);
-          const tglMulai = new Date(data.waktu_mulai || Date.now());
-          const tglSelesai = new Date(data.waktu_selesai || Date.now() + 3600000);
-          const durasiMenit = Math.max(1, Math.round((tglSelesai - tglMulai) / 60000));
-          mockStore.jadwal.push({
-            id_ujian: idUjian, id_guru: data.id_guru, mapel: data.mapel,
-            judul_ujian: data.judul_ujian, target_kelas: data.target_kelas.toUpperCase(),
-            waktu_mulai: tglMulai.toISOString(), waktu_selesai: tglSelesai.toISOString(),
-            durasi_menit: durasiMenit, token: data.token || "", acak_soal: true, status_ujian: "BERLANGSUNG"
-          });
-          mockStore.monitoring[idUjian] = { siswa: {} };
-          return { success: true, message: `Paket ujian berhasil dibuat (Durasi: ${durasiMenit} menit)!` };
-        },
-        async updateJadwalUjian(data) {
-          const idx = mockStore.jadwal.findIndex(j => j.id_ujian === data.id_ujian);
-          if (idx !== -1) {
-            Object.assign(mockStore.jadwal[idx], {
-              judul_ujian: data.judul_ujian, target_kelas: data.target_kelas.toUpperCase(),
-              waktu_mulai: new Date(data.waktu_mulai).toISOString(),
-              waktu_selesai: new Date(data.waktu_selesai).toISOString(),
-              durasi_menit: Number(data.durasi_menit) || 60, token: data.token || ""
-            });
-          }
-          return { success: true, message: "Paket ujian berhasil diperbarui!" };
-        },
-        async toggleStatusUjian(idUjian, statusBaru) {
-          const u = mockStore.jadwal.find(j => j.id_ujian === idUjian);
-          if (u) u.status_ujian = statusBaru;
-          return { success: true, message: `Status ujian diubah menjadi ${statusBaru}!` };
-        },
-        async hapusJadwalUjian(idUjian) {
-          await deleteDoc(doc(db, "jadwal", String(idUjian).trim()));
-          await deleteDoc(doc(db, "monitoring", String(idUjian).trim()));
-          await deleteDoc(doc(db, "soal_paket", String(idUjian).trim()));
-          return { success: true, message: "Paket ujian berhasil dihapus!" };
-        },
+        }
+        return { success: false, message: "Username/NISN atau Password tidak ditemukan!" };
+      },
 
-        async simpanButirSoal(data) {
-          const idU = String(data.id_ujian).trim();
-          const ref = doc(db, "soal_paket", idU);
+      async getUjianByGuru(idGuru) {
+        const admin = await isAdminGuru(idGuru);
+        const q = admin
+          ? collection(db, "jadwal")
+          : query(collection(db, "jadwal"), where("id_guru", "==", String(idGuru).trim()));
+        const snap = await getDocs(q);
+        const sekarangMs = Date.now();
+        const hasil = [];
+        for (const d of snap.docs) {
+          const obj = { id_ujian: d.id, ...d.data() };
+          if (String(obj.status_ujian || "").toUpperCase() === "BERLANGSUNG" && obj.waktu_selesai) {
+            const batasMs = new Date(obj.waktu_selesai).getTime();
+            if (!isNaN(batasMs) && sekarangMs > batasMs) {
+              obj.status_ujian = "NONAKTIF";
+              await updateDoc(doc(db, "jadwal", d.id), { status_ujian: "NONAKTIF" });
+            }
+          }
+          hasil.push(obj);
+        }
+        return hasil;
+      },
+
+      async simpanJadwalUjian(data) {
+        const idUjian = "UJN-" + Date.now().toString().slice(-6);
+        const tglMulai = data.waktu_mulai ? new Date(data.waktu_mulai) : new Date();
+        const tglSelesai = data.waktu_selesai ? new Date(data.waktu_selesai) : new Date(tglMulai.getTime() + 60 * 60000);
+        const durasiMenit = Math.max(1, Math.round((tglSelesai.getTime() - tglMulai.getTime()) / 60000));
+
+        await setDoc(doc(db, "jadwal", idUjian), {
+          id_ujian: idUjian, id_guru: String(data.id_guru).trim(), mapel: String(data.mapel).trim(),
+          judul_ujian: String(data.judul_ujian).trim(), target_kelas: String(data.target_kelas).trim().toUpperCase(),
+          waktu_mulai: tglMulai.toISOString(), waktu_selesai: tglSelesai.toISOString(),
+          durasi_menit: durasiMenit, token: String(data.token || "").trim(), acak_soal: true, status_ujian: "BERLANGSUNG"
+        });
+        // Inisialisasi dokumen tunggal untuk soal_paket & monitoring (1 dokumen per paket ujian)
+        await setDoc(doc(db, "soal_paket", idUjian), { id_ujian: idUjian, daftar_soal: [] });
+        await setDoc(doc(db, "monitoring", idUjian), { siswa: {} });
+        return { success: true, message: `Paket ujian berhasil dibuat (Durasi: ${durasiMenit} menit)!` };
+      },
+
+      async updateJadwalUjian(data) {
+        const tglMulai = new Date(data.waktu_mulai);
+        const tglSelesai = new Date(data.waktu_selesai);
+        const durasiMenit = (!isNaN(tglMulai) && !isNaN(tglSelesai))
+          ? Math.max(1, Math.round((tglSelesai.getTime() - tglMulai.getTime()) / 60000))
+          : Number(data.durasi_menit) || 60;
+        await updateDoc(doc(db, "jadwal", String(data.id_ujian).trim()), {
+          judul_ujian: String(data.judul_ujian).trim(),
+          target_kelas: String(data.target_kelas).trim().toUpperCase(),
+          waktu_mulai: tglMulai.toISOString(), waktu_selesai: tglSelesai.toISOString(),
+          durasi_menit: durasiMenit, token: String(data.token || "").trim()
+        });
+        return { success: true, message: "Paket ujian berhasil diperbarui!" };
+      },
+
+      async toggleStatusUjian(idUjian, statusBaru) {
+        await updateDoc(doc(db, "jadwal", String(idUjian).trim()), { status_ujian: statusBaru });
+        return { success: true, message: `Status ujian diubah menjadi ${statusBaru}!` };
+      },
+
+      async hapusJadwalUjian(idUjian) {
+        const idU = String(idUjian).trim();
+        await deleteDoc(doc(db, "jadwal", idU));
+        await deleteDoc(doc(db, "monitoring", idU));
+        await deleteDoc(doc(db, "soal_paket", idU));
+        delete cacheSoalPaket[idU];
+        return { success: true, message: "Paket ujian berhasil dihapus!" };
+      },
+
+      // =========================================================================
+      // OPTIMASI 1x WRITE UNTUK MENYIMPAN / MENGIMPOR 50 SOAL DALAM 1 DOKUMEN
+      // =========================================================================
+      async simpanButirSoal(data) {
+        const idU = String(data.id_ujian).trim();
+        const ref = doc(db, "soal_paket", idU);
+        let list = cacheSoalPaket[idU];
+        if (!list) {
           const snap = await getDoc(ref);
-          const list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+        }
 
-          list.push({
-            id_soal: "SOAL-" + Date.now().toString().slice(-6),
-            id_ujian: idU,
-            nomor: Date.now(),
+        const baru = [...list, {
+          id_soal: "SOAL-" + Date.now().toString().slice(-6),
+          id_ujian: idU,
+          nomor: Date.now(),
+          tipe_soal: data.tipe_soal,
+          pertanyaan: data.pertanyaan,
+          url_gambar: data.url_gambar || "",
+          data_opsi: data.data_opsi || {},
+          kunci_jawaban: data.kunci_jawaban,
+          bobot_nilai: Number(data.bobot_nilai) || 1,
+          capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
+        }];
+
+        await setDoc(ref, { id_ujian: idU, daftar_soal: baru }, { merge: true });
+        cacheSoalPaket[idU] = baru;
+        return { success: true, message: "Soal (" + data.tipe_soal + ") berhasil disimpan!" };
+      },
+
+      async updateButirSoal(data) {
+        const idU = String(data.id_ujian).trim();
+        const ref = doc(db, "soal_paket", idU);
+        let list = cacheSoalPaket[idU];
+        if (!list) {
+          const snap = await getDoc(ref);
+          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+        }
+
+        const diperbarui = list.map(s => {
+          if (s.id_soal !== String(data.id_soal).trim()) return s;
+          return {
+            ...s,
             tipe_soal: data.tipe_soal,
             pertanyaan: data.pertanyaan,
             url_gambar: data.url_gambar || "",
@@ -1128,665 +1140,401 @@
             kunci_jawaban: data.kunci_jawaban,
             bobot_nilai: Number(data.bobot_nilai) || 1,
             capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
-          });
+          };
+        });
 
-          await setDoc(ref, { id_ujian: idU, daftar_soal: list }, { merge: true });
-          return { success: true, message: "Soal (" + data.tipe_soal + ") berhasil disimpan!" };
-        },
+        await setDoc(ref, { id_ujian: idU, daftar_soal: diperbarui }, { merge: true });
+        cacheSoalPaket[idU] = diperbarui;
+        return { success: true, message: "Butir soal berhasil diperbarui!" };
+      },
 
-        async updateButirSoal(data) {
-          const idU = String(data.id_ujian).trim();
-          const ref = doc(db, "soal_paket", idU);
+      // IMPORT 50 SOAL SEKALIGUS = HANYA 1x WRITE OPERASI FIRESTORE
+      async importSoalMassal(idUjian, daftarSoal) {
+        const idU = String(idUjian).trim();
+        const ref = doc(db, "soal_paket", idU);
+        let list = cacheSoalPaket[idU];
+        if (!list) {
           const snap = await getDoc(ref);
-          if (!snap.exists()) return { success: false, message: "Paket soal tidak ditemukan." };
-
-          const list = (snap.data().daftar_soal || []).map(s => {
-            if (s.id_soal !== String(data.id_soal).trim()) return s;
-            return {
-              ...s,
-              tipe_soal: data.tipe_soal,
-              pertanyaan: data.pertanyaan,
-              url_gambar: data.url_gambar || "",
-              data_opsi: data.data_opsi || {},
-              kunci_jawaban: data.kunci_jawaban,
-              bobot_nilai: Number(data.bobot_nilai) || 1,
-              capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
-            };
-          });
-
-          await updateDoc(ref, { daftar_soal: list });
-          return { success: true, message: "Butir soal berhasil diperbarui!" };
-        },
-
-        async importSoalMassal(idUjian, daftarSoal) {
-          const idU = String(idUjian).trim();
-          const ref = doc(db, "soal_paket", idU);
-          const snap = await getDoc(ref);
-          const list = snap.exists() ? (snap.data().daftar_soal || []) : [];
-
-          daftarSoal.forEach((item, idx) => {
-            const tipe = String(item.tipe_soal || "PG").trim().toUpperCase();
-            let dataOpsi = {}, kunciJawaban = "";
-            if (tipe === "PG" || tipe === "PG_KOMPLEKS") {
-              dataOpsi = { A: String(item.opsi_a || ""), B: String(item.opsi_b || ""), C: String(item.opsi_c || ""), D: String(item.opsi_d || "") };
-              kunciJawaban = tipe === "PG" ? String(item.kunci || "A").trim().toUpperCase() : String(item.kunci || "").split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
-            } else if (tipe === "MENJODOHKAN") {
-              const kiri = [], kanan = [], kunciMap = {};
-              String(item.kunci || "").split(";").forEach(pair => {
-                const idxEq = pair.indexOf("=");
-                if (idxEq !== -1) {
-                  const k = pair.substring(0, idxEq).trim(), v = pair.substring(idxEq + 1).trim();
-                  if (k && v) { kiri.push(k); kanan.push(v); kunciMap[k] = v; }
-                }
-              });
-              if (item.opsi_a) String(item.opsi_a).split("|").forEach(p => { if (p.trim()) kanan.push(p.trim()); });
-              dataOpsi = { kiri, kanan: kanan.sort(() => Math.random() - 0.5) };
-              kunciJawaban = kunciMap;
-            }
-            list.push({
-              id_soal: "SOAL-" + (Date.now() + idx).toString().slice(-7) + "-" + idx,
-              id_ujian: idU,
-              nomor: Date.now() + idx,
-              tipe_soal: tipe,
-              pertanyaan: String(item.pertanyaan || "").trim(),
-              url_gambar: String(item.url_gambar || "").trim(),
-              data_opsi: dataOpsi,
-              kunci_jawaban: kunciJawaban,
-              bobot_nilai: Number(item.bobot_nilai) || 2,
-              capaian_pembelajaran: String(item.capaian_pembelajaran || "").trim()
-            });
-          });
-
-          await setDoc(ref, { id_ujian: idU, daftar_soal: list }, { merge: true });
-          return { success: true, message: `Berhasil mengimpor ${daftarSoal.length} soal sekaligus dalam 1 write!` };
-        },
-
-        async getSoalByUjianGuru(idUjian) {
-          if (!idUjian) return [];
-          const snap = await getDoc(doc(db, "soal_paket", String(idUjian).trim()));
-          return snap.exists() ? (snap.data().daftar_soal || []) : [];
-        },
-
-        async hapusButirSoal(idSoal) {
-          const idU = String(document.getElementById("g-select-ujian").value).trim();
-          const ref = doc(db, "soal_paket", idU);
-          const snap = await getDoc(ref);
-          if (snap.exists()) {
-            const list = (snap.data().daftar_soal || []).filter(s => s.id_soal !== String(idSoal).trim());
-            await updateDoc(ref, { daftar_soal: list });
-          }
-          return { success: true, message: "Soal berhasil dihapus!" };
-        },
-		  
-        async getDaftarSiswa() { return [...mockStore.siswa]; },
-        async tambahSiswaBaru(data) {
-          mockStore.siswa.push({ id_siswa: "S-" + Date.now().toString().slice(-5), ...data, kelas: data.kelas.toUpperCase(), status: "AKTIF" });
-          return { success: true, message: `Akun siswa ${data.nama_lengkap} berhasil ditambahkan!` };
-        },
-        async importSiswaMassal(daftar) {
-          daftar.forEach((s, i) => mockStore.siswa.push({ id_siswa: "S-" + (Date.now() + i).toString().slice(-5), ...s, status: "AKTIF" }));
-          return { success: true, message: `Berhasil mengimpor ${daftar.length} akun siswa!` };
-        },
-        async updateSiswaAdmin(data) {
-          const s = mockStore.siswa.find(x => x.id_siswa === data.id_siswa);
-          if (s) Object.assign(s, data);
-          return { success: true, message: "Data siswa berhasil diperbarui!" };
-        },
-        async hapusSiswaAdmin(idSiswa) {
-          mockStore.siswa = mockStore.siswa.filter(x => x.id_siswa !== idSiswa);
-          return { success: true, message: "Akun siswa berhasil dihapus!" };
-        },
-        async getDaftarGuruAdmin() { return [...mockStore.guru]; },
-        async tambahGuruBaru(data) {
-          mockStore.guru.push({ id_guru: "G-" + Date.now().toString().slice(-5), ...data });
-          return { success: true, message: `Akun guru ${data.nama_guru} berhasil ditambahkan!` };
-        },
-        async updateGuruAdmin(data) {
-          const g = mockStore.guru.find(x => x.id_guru === data.id_guru);
-          if (g) Object.assign(g, data);
-          return { success: true, message: "Data guru berhasil diperbarui!" };
-        },
-        async hapusGuruAdmin(idGuru) {
-          mockStore.guru = mockStore.guru.filter(x => x.id_guru !== idGuru);
-          return { success: true, message: "Akun guru berhasil dihapus!" };
-        },
-        async getRekapNilaiByUjian(idUjian) {
-          const idU = String(idUjian).trim();
-          const snapSoal = await getDoc(doc(db, "soal_paket", idU));
-          const semuaSoal = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
-          const soalEsai = semuaSoal.filter(s => String(s.tipe_soal).toUpperCase() === "ESAI");
-          const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_ujian", "==", idU)));
-          const hasil = snapHasil.docs.map(d => ({ id_hasil: d.id, ...d.data() }));
-          return { hasil, soalEsai, semuaSoal };
-        },
-		  
-        async simpanNilaiEsaiGuru(idHasil, skor) {
-          const h = mockStore.hasil.find(x => x.id_hasil === idHasil);
-          if (h) { h.nilai_akhir = Number(h.nilai_akhir) + Number(skor); h.status_koreksi = "SELESAI"; }
-          return { success: true, message: "Nilai akhir berhasil diperbarui menjadi " + (h ? h.nilai_akhir : skor) };
-        },
-        async resetUjianSiswa(idHasil, idUjian, idSiswa) {
-          mockStore.hasil = mockStore.hasil.filter(h => h.id_hasil !== idHasil);
-          if (mockStore.monitoring[idUjian]?.siswa) delete mockStore.monitoring[idUjian].siswa[idSiswa];
-          return { success: true, message: "Ujian siswa berhasil direset!" };
-        },
-        async getUjianAktifSiswa(kelasSiswa, idSiswa) {
-          return mockStore.jadwal
-            .filter(u => u.status_ujian === "BERLANGSUNG" && u.target_kelas.split(",").includes(kelasSiswa.toUpperCase()))
-            .map(u => {
-              const r = mockStore.hasil.find(h => h.id_ujian === u.id_ujian && h.id_siswa === idSiswa);
-              return { ...u, sudah_dikerjakan: !!r, nilai_tersimpan: r ? r.nilai_akhir : null };
-            });
-        },
-        async getSoalUjian(idUjian, idSiswa) {
-          const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
-          const cekHasil = await getDoc(doc(db, "hasil", `${idU}_${idS}`));
-          if (cekHasil.exists()) return { error: true, message: "Kamu sudah mengerjakan ujian ini sebelumnya!" };
-          const monRef = doc(db, "monitoring", idU);
-          const monSnap = await getDoc(monRef);
-          const siswaMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
-          if (!siswaMap[idS]) {
-            siswaMap[idS] = { status: "SEDANG", waktu_mulai: new Date().toISOString(), jumlah_pelanggaran: 0, catatan_pelanggaran: "" };
-            await setDoc(monRef, { siswa: siswaMap }, { merge: true });
-          }
-          // HANYA 1 READ UNTUK MENGAMBIL SEMUA BUTIR SOAL DALAM PAKET
-          const snapSoal = await getDoc(doc(db, "soal_paket", idU));
-          const rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
-          const listSoal = rawList.map(s => ({
-            id_soal: s.id_soal, tipe_soal: s.tipe_soal, pertanyaan: s.pertanyaan, url_gambar: s.url_gambar, data_opsi: s.data_opsi || {}
-          }));
-          return { error: false, soal: listSoal };
-        },
-
-        async submitJawabanUjian(payload) {
-          const idU = String(payload.id_ujian).trim(), idS = String(payload.id_siswa).trim(), idHasil = `${idU}_${idS}`;
-          const cekHasil = await getDoc(doc(db, "hasil", idHasil));
-          if (cekHasil.exists()) return { success: false, message: "Jawaban ditolak: Ujian ini sudah pernah kamu kumpulkan!" };
-          // HANYA 1 READ UNTUK MENGOREKSI SELURUH JAWABAN SISWA
-          const snapSoal = await getDoc(doc(db, "soal_paket", idU));
-          const rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
-          let benar = 0, salah = 0, totalNilai = 0, adaEsai = false;
-          rawList.forEach(s => {
-            const jawab = payload.jawaban[s.id_soal], bobot = Number(s.bobot_nilai || 0);
-            if (s.tipe_soal === "ESAI") { adaEsai = true; }
-            else if (s.tipe_soal === "PG") {
-              if (jawab && String(jawab).trim() === String(s.kunci_jawaban).trim()) { benar++; totalNilai += bobot; } else { salah++; }
-            } else if (s.tipe_soal === "PG_KOMPLEKS") {
-              const kunciArr = (Array.isArray(s.kunci_jawaban) ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "[]")).sort();
-              const jawabArr = Array.isArray(jawab) ? [...jawab].sort() : [];
-              if (kunciArr.length > 0 && JSON.stringify(kunciArr) === JSON.stringify(jawabArr)) { benar++; totalNilai += bobot; } else { salah++; }
-            } else if (s.tipe_soal === "MENJODOHKAN") {
-              const kunciObj = typeof s.kunci_jawaban === "object" ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "{}");
-              const jwbObj = (jawab && typeof jawab === "object") ? jawab : {};
-              const keys = Object.keys(kunciObj).filter(k => String(kunciObj[k] || "").trim() !== "");
-              let cocok = 0;
-              keys.forEach(k => { if (String(jwbObj[k] || "").trim() !== "" && String(jwbObj[k]).trim() === String(kunciObj[k]).trim()) cocok++; });
-              totalNilai += keys.length > 0 ? (cocok / keys.length) * bobot : 0;
-              if (keys.length > 0 && cocok === keys.length) benar++; else salah++;
-            }
-          });
-          await setDoc(doc(db, "hasil", idHasil), {
-            id_hasil: idHasil, waktu_submit: new Date().toISOString(), id_ujian: idU, id_siswa: idS,
-            nama_siswa: payload.nama_siswa, kelas: payload.kelas, jawaban_siswa: JSON.stringify(payload.jawaban),
-            jumlah_benar: benar, jumlah_salah: salah, nilai_akhir: totalNilai, status_koreksi: adaEsai ? "MENUNGGU_KOREKSI_ESAI" : "SELESAI"
-          });
-          const monRef = doc(db, "monitoring", idU);
-          const monSnap = await getDoc(monRef);
-          const siswaMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
-          siswaMap[idS] = { ...(siswaMap[idS] || {}), status: "SELESAI", nilai_akhir: totalNilai };
-          await setDoc(monRef, { siswa: siswaMap }, { merge: true });
-          return { success: true, benar, salah, nilai: totalNilai, adaEsai };
-        },
-        async laporPelanggaranSiswa(idUjian, idSiswa, jumlah, alasan) {
-          if (!mockStore.monitoring[idUjian]) mockStore.monitoring[idUjian] = { siswa: {} };
-          const lama = mockStore.monitoring[idUjian].siswa[idSiswa] || { status: "SEDANG", catatan_pelanggaran: "" };
-          lama.jumlah_pelanggaran = jumlah;
-          lama.catatan_pelanggaran = lama.catatan_pelanggaran ? `${lama.catatan_pelanggaran} | ${alasan}` : alasan;
-          mockStore.monitoring[idUjian].siswa[idSiswa] = lama;
-          return { success: true };
-        },
-        async getMonitoringSiswaUjian(idUjian) {
-          const u = mockStore.jadwal.find(j => j.id_ujian === idUjian);
-          if (!u) return [];
-          const target = u.target_kelas.split(",");
-          const monMap = mockStore.monitoring[idUjian]?.siswa || {};
-          return mockStore.siswa.filter(s => target.includes(s.kelas)).map(s => {
-            const log = monMap[s.id_siswa];
-            return {
-              id_siswa: s.id_siswa, nisn: s.nisn, nama_lengkap: s.nama_lengkap, kelas: s.kelas,
-              status_pengerjaan: log ? log.status : "BELUM",
-              keterangan: log ? (log.status === "SELESAI" ? `Selesai (Nilai: ${log.nilai_akhir})` : "Sedang mengerjakan") : "Belum membuka ujian",
-              jumlah_pelanggaran: log?.jumlah_pelanggaran || 0,
-              catatan_pelanggaran: log?.catatan_pelanggaran || ""
-            };
-          });
+          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
         }
-      };
-    } else {
-      // KONEKSI FIREBASE CLOUD FIRESTORE ASLI (SAAT firebaseConfig SUDAH DIISI)
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
 
-      async function isAdminGuru(idGuruPeminta) {
-        if (!idGuruPeminta) return false;
-        const snap = await getDoc(doc(db, "guru", String(idGuruPeminta).trim()));
-        return snap.exists() && String(snap.data().role || "").trim().toUpperCase() === "ADMIN";
-      }
-
-      window.CBT_DB = {
-        async loginUser(username, password) {
-          const uname = String(username || "").trim();
-          const pass = String(password || "").trim();
-          if (!uname || !pass) return { success: false, message: "Username/NISN dan Password wajib diisi!" };
-
-          const snapGuru = await getDocs(query(collection(db, "guru"), where("username", "==", uname)));
-          for (const d of snapGuru.docs) {
-            const g = d.data();
-            if (String(g.password).trim() === pass) {
-              const userObj = { id_guru: d.id, ...g };
-              delete userObj.password;
-              return { success: true, role: "guru", user: userObj };
-            }
-          }
-
-          const snapSiswa = await getDocs(query(collection(db, "siswa"), where("nisn", "==", uname)));
-          for (const d of snapSiswa.docs) {
-            const s = d.data();
-            if (String(s.password).trim() === pass) {
-              if (String(s.status || "").trim().toUpperCase() !== "AKTIF") {
-                return { success: false, message: "Akun siswa dinonaktifkan. Hubungi panitia/admin." };
+        const tambahan = daftarSoal.map((item, idx) => {
+          const tipe = String(item.tipe_soal || "PG").trim().toUpperCase();
+          let dataOpsi = {}, kunciJawaban = "";
+          if (tipe === "PG" || tipe === "PG_KOMPLEKS") {
+            dataOpsi = { A: String(item.opsi_a || ""), B: String(item.opsi_b || ""), C: String(item.opsi_c || ""), D: String(item.opsi_d || "") };
+            kunciJawaban = tipe === "PG" ? String(item.kunci || "A").trim().toUpperCase() : String(item.kunci || "").split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
+          } else if (tipe === "MENJODOHKAN") {
+            const kiri = [], kanan = [], kunciMap = {};
+            String(item.kunci || "").split(";").forEach(pair => {
+              const idxEq = pair.indexOf("=");
+              if (idxEq !== -1) {
+                const k = pair.substring(0, idxEq).trim(), v = pair.substring(idxEq + 1).trim();
+                if (k && v) { kiri.push(k); kanan.push(v); kunciMap[k] = v; }
               }
-              const userObj = { id_siswa: d.id, ...s };
-              delete userObj.password;
-              return { success: true, role: "siswa", user: userObj };
-            }
-          }
-          return { success: false, message: "Username/NISN atau Password tidak ditemukan!" };
-        },
-
-        async getUjianByGuru(idGuru) {
-          const admin = await isAdminGuru(idGuru);
-          const q = admin
-            ? collection(db, "jadwal")
-            : query(collection(db, "jadwal"), where("id_guru", "==", String(idGuru).trim()));
-          const snap = await getDocs(q);
-          const sekarangMs = Date.now();
-          const hasil = [];
-          for (const d of snap.docs) {
-            const obj = { id_ujian: d.id, ...d.data() };
-            if (String(obj.status_ujian || "").toUpperCase() === "BERLANGSUNG" && obj.waktu_selesai) {
-              const batasMs = new Date(obj.waktu_selesai).getTime();
-              if (!isNaN(batasMs) && sekarangMs > batasMs) {
-                obj.status_ujian = "NONAKTIF";
-                await updateDoc(doc(db, "jadwal", d.id), { status_ujian: "NONAKTIF" });
-              }
-            }
-            hasil.push(obj);
-          }
-          return hasil;
-        },
-
-        async simpanJadwalUjian(data) {
-          const idUjian = "UJN-" + Date.now().toString().slice(-6);
-          const tglMulai = data.waktu_mulai ? new Date(data.waktu_mulai) : new Date();
-          const tglSelesai = data.waktu_selesai ? new Date(data.waktu_selesai) : new Date(tglMulai.getTime() + 60 * 60000);
-          const durasiMenit = Math.max(1, Math.round((tglSelesai.getTime() - tglMulai.getTime()) / 60000));
-
-          await setDoc(doc(db, "jadwal", idUjian), {
-            id_ujian: idUjian, id_guru: String(data.id_guru).trim(), mapel: String(data.mapel).trim(),
-            judul_ujian: String(data.judul_ujian).trim(), target_kelas: String(data.target_kelas).trim().toUpperCase(),
-            waktu_mulai: tglMulai.toISOString(), waktu_selesai: tglSelesai.toISOString(),
-            durasi_menit: durasiMenit, token: String(data.token || "").trim(), acak_soal: true, status_ujian: "BERLANGSUNG"
-          });
-          await setDoc(doc(db, "monitoring", idUjian), { siswa: {} });
-          return { success: true, message: `Paket ujian berhasil dibuat (Durasi: ${durasiMenit} menit)!` };
-        },
-
-        async updateJadwalUjian(data) {
-          const tglMulai = new Date(data.waktu_mulai);
-          const tglSelesai = new Date(data.waktu_selesai);
-          const durasiMenit = (!isNaN(tglMulai) && !isNaN(tglSelesai))
-            ? Math.max(1, Math.round((tglSelesai.getTime() - tglMulai.getTime()) / 60000))
-            : Number(data.durasi_menit) || 60;
-          await updateDoc(doc(db, "jadwal", String(data.id_ujian).trim()), {
-            judul_ujian: String(data.judul_ujian).trim(),
-            target_kelas: String(data.target_kelas).trim().toUpperCase(),
-            waktu_mulai: tglMulai.toISOString(), waktu_selesai: tglSelesai.toISOString(),
-            durasi_menit: durasiMenit, token: String(data.token || "").trim()
-          });
-          return { success: true, message: "Paket ujian berhasil diperbarui!" };
-        },
-
-        async toggleStatusUjian(idUjian, statusBaru) {
-          await updateDoc(doc(db, "jadwal", String(idUjian).trim()), { status_ujian: statusBaru });
-          return { success: true, message: `Status ujian diubah menjadi ${statusBaru}!` };
-        },
-
-        async hapusJadwalUjian(idUjian) {
-          await deleteDoc(doc(db, "jadwal", String(idUjian).trim()));
-          await deleteDoc(doc(db, "monitoring", String(idUjian).trim()));
-          return { success: true, message: "Paket ujian berhasil dihapus!" };
-        },
-
-        async simpanButirSoal(data) {
-          const idSoal = "SOAL-" + Date.now().toString().slice(-6);
-          await setDoc(doc(db, "soal", idSoal), {
-            id_soal: idSoal, id_ujian: String(data.id_ujian).trim(), nomor: Date.now(),
-            tipe_soal: data.tipe_soal, pertanyaan: data.pertanyaan, url_gambar: data.url_gambar || "",
-            data_opsi: data.data_opsi || {}, kunci_jawaban: data.kunci_jawaban,
-            bobot_nilai: Number(data.bobot_nilai) || 1, capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
-          });
-          return { success: true, message: "Soal (" + data.tipe_soal + ") berhasil disimpan!" };
-        },
-
-        async updateButirSoal(data) {
-          await updateDoc(doc(db, "soal", String(data.id_soal).trim()), {
-            tipe_soal: data.tipe_soal, pertanyaan: data.pertanyaan, url_gambar: data.url_gambar || "",
-            data_opsi: data.data_opsi || {}, kunci_jawaban: data.kunci_jawaban,
-            bobot_nilai: Number(data.bobot_nilai) || 1, capaian_pembelajaran: String(data.capaian_pembelajaran || "").trim()
-          });
-          return { success: true, message: "Butir soal berhasil diperbarui!" };
-        },
-
-        async importSoalMassal(idUjian, daftarSoal) {
-          const batch = writeBatch(db);
-          let count = 0;
-          daftarSoal.forEach((item, idx) => {
-            const idSoal = "SOAL-" + (Date.now() + idx).toString().slice(-7) + "-" + idx;
-            const tipe = String(item.tipe_soal || "PG").trim().toUpperCase();
-            let dataOpsi = {}, kunciJawaban = "";
-            if (tipe === "PG" || tipe === "PG_KOMPLEKS") {
-              dataOpsi = { A: String(item.opsi_a || ""), B: String(item.opsi_b || ""), C: String(item.opsi_c || ""), D: String(item.opsi_d || "") };
-              kunciJawaban = tipe === "PG" ? String(item.kunci || "A").trim().toUpperCase() : String(item.kunci || "").split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
-            } else if (tipe === "MENJODOHKAN") {
-              const kiri = [], kanan = [], kunciMap = {};
-              String(item.kunci || "").split(";").forEach(pair => {
-                const idxEq = pair.indexOf("=");
-                if (idxEq !== -1) {
-                  const k = pair.substring(0, idxEq).trim(), v = pair.substring(idxEq + 1).trim();
-                  if (k && v) { kiri.push(k); kanan.push(v); kunciMap[k] = v; }
-                }
-              });
-              if (item.opsi_a) String(item.opsi_a).split("|").forEach(p => { if (p.trim()) kanan.push(p.trim()); });
-              dataOpsi = { kiri, kanan: kanan.sort(() => Math.random() - 0.5) };
-              kunciJawaban = kunciMap;
-            }
-            batch.set(doc(db, "soal", idSoal), {
-              id_soal: idSoal, id_ujian: String(idUjian).trim(), nomor: Date.now() + idx,
-              tipe_soal: tipe, pertanyaan: String(item.pertanyaan || "").trim(), url_gambar: String(item.url_gambar || "").trim(),
-              data_opsi: dataOpsi, kunci_jawaban: kunciJawaban, bobot_nilai: Number(item.bobot_nilai) || 2,
-              capaian_pembelajaran: String(item.capaian_pembelajaran || "").trim()
             });
-            count++;
-          });
-          await batch.commit();
-          return { success: true, message: `Berhasil mengimpor ${count} soal sekaligus!` };
-        },
-
-        async getSoalByUjianGuru(idUjian) {
-          if (!idUjian) return [];
-          const snap = await getDocs(query(collection(db, "soal"), where("id_ujian", "==", String(idUjian).trim())));
-          return snap.docs.map(d => ({ id_soal: d.id, ...d.data() })).sort((a, b) => (a.nomor || 0) - (b.nomor || 0));
-        },
-
-        async hapusButirSoal(idSoal) {
-          await deleteDoc(doc(db, "soal", String(idSoal).trim()));
-          return { success: true, message: "Soal berhasil dihapus!" };
-        },
-
-        async getDaftarSiswa(idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return [];
-          const snap = await getDocs(collection(db, "siswa"));
-          return snap.docs.map(d => ({ id_siswa: d.id, ...d.data() }));
-        },
-
-        async tambahSiswaBaru(data, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          const nisn = String(data.nisn).trim();
-          const dup = await getDocs(query(collection(db, "siswa"), where("nisn", "==", nisn)));
-          if (!dup.empty) return { success: false, message: `Gagal: NISN ${nisn} sudah terdaftar!` };
-          const idSiswa = "S-" + Date.now().toString().slice(-6);
-          await setDoc(doc(db, "siswa", idSiswa), {
-            id_siswa: idSiswa, nisn, password: String(data.password).trim(),
-            nama_lengkap: String(data.nama_lengkap).trim(), kelas: String(data.kelas).trim().toUpperCase(), status: "AKTIF"
-          });
-          return { success: true, message: `Akun siswa ${data.nama_lengkap} berhasil ditambahkan!` };
-        },
-
-        async importSiswaMassal(daftarSiswa, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          const existingSnap = await getDocs(collection(db, "siswa"));
-          const existingNisn = new Set(existingSnap.docs.map(d => String(d.data().nisn || "").trim()));
-          const batch = writeBatch(db);
-          let count = 0, duplikat = 0;
-          daftarSiswa.forEach((item, idx) => {
-            const nisn = String(item.nisn || "").trim(), nama = String(item.nama_lengkap || "").trim();
-            const kelas = String(item.kelas || "").trim().toUpperCase(), password = String(item.password || nisn).trim();
-            if (!nisn || !nama || !kelas) return;
-            if (existingNisn.has(nisn)) { duplikat++; return; }
-            existingNisn.add(nisn);
-            const idSiswa = "S-" + (Date.now() + idx).toString().slice(-6) + "-" + idx;
-            batch.set(doc(db, "siswa", idSiswa), { id_siswa: idSiswa, nisn, password, nama_lengkap: nama, kelas, status: "AKTIF" });
-            count++;
-          });
-          if (count > 0) await batch.commit();
-          return { success: true, message: `Berhasil mengimpor ${count} akun siswa!${duplikat > 0 ? ` (${duplikat} duplikat dilewati)` : ""}` };
-        },
-
-        async updateSiswaAdmin(data, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          const payload = {
-            nisn: String(data.nisn).trim(), nama_lengkap: String(data.nama_lengkap).trim(),
-            kelas: String(data.kelas).trim().toUpperCase(), status: String(data.status || "AKTIF").trim().toUpperCase()
+            if (item.opsi_a) String(item.opsi_a).split("|").forEach(p => { if (p.trim()) kanan.push(p.trim()); });
+            dataOpsi = { kiri, kanan: kanan.sort(() => Math.random() - 0.5) };
+            kunciJawaban = kunciMap;
+          }
+          return {
+            id_soal: "SOAL-" + (Date.now() + idx).toString().slice(-7) + "-" + idx,
+            id_ujian: idU,
+            nomor: Date.now() + idx,
+            tipe_soal: tipe,
+            pertanyaan: String(item.pertanyaan || "").trim(),
+            url_gambar: String(item.url_gambar || "").trim(),
+            data_opsi: dataOpsi,
+            kunci_jawaban: kunciJawaban,
+            bobot_nilai: Number(item.bobot_nilai) || 2,
+            capaian_pembelajaran: String(item.capaian_pembelajaran || "").trim()
           };
-          if (data.password && String(data.password).trim() !== "") payload.password = String(data.password).trim();
-          await updateDoc(doc(db, "siswa", String(data.id_siswa).trim()), payload);
-          return { success: true, message: "Data siswa berhasil diperbarui!" };
-        },
+        });
 
-        async hapusSiswaAdmin(idSiswa, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          await deleteDoc(doc(db, "siswa", String(idSiswa).trim()));
-          return { success: true, message: "Akun siswa berhasil dihapus!" };
-        },
+        const gabungan = [...list, ...tambahan];
+        await setDoc(ref, { id_ujian: idU, daftar_soal: gabungan }, { merge: true });
+        cacheSoalPaket[idU] = gabungan;
+        return { success: true, message: `Berhasil mengimpor ${tambahan.length} soal sekaligus dalam 1x Write!` };
+      },
 
-        async getDaftarGuruAdmin(idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return [];
-          const snap = await getDocs(collection(db, "guru"));
-          return snap.docs.map(d => ({ id_guru: d.id, ...d.data() }));
-        },
+      // GURU MEMBACA 50 SOAL = HANYA 1x READ
+      async getSoalByUjianGuru(idUjian) {
+        if (!idUjian) return [];
+        const idU = String(idUjian).trim();
+        const snap = await getDoc(doc(db, "soal_paket", idU));
+        const list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+        cacheSoalPaket[idU] = list;
+        return list;
+      },
 
-        async tambahGuruBaru(data, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          const idGuru = "G-" + Date.now().toString().slice(-6);
-          await setDoc(doc(db, "guru", idGuru), {
-            id_guru: idGuru, username: String(data.username).trim(), password: String(data.password).trim(),
-            nama_guru: String(data.nama_guru).trim(), mapel: String(data.mapel).trim(),
-            role: String(data.role || "GURU").trim().toUpperCase()
-          });
-          return { success: true, message: `Akun guru ${data.nama_guru} berhasil ditambahkan!` };
-        },
-
-        async updateGuruAdmin(data, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          const payload = {
-            username: String(data.username).trim(), nama_guru: String(data.nama_guru).trim(),
-            mapel: String(data.mapel).trim(), role: String(data.role || "GURU").trim().toUpperCase()
-          };
-          if (data.password && String(data.password).trim() !== "") payload.password = String(data.password).trim();
-          await updateDoc(doc(db, "guru", String(data.id_guru).trim()), payload);
-          return { success: true, message: "Data guru berhasil diperbarui!" };
-        },
-
-        async hapusGuruAdmin(idGuruTarget, idGuruPeminta) {
-          if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
-          await deleteDoc(doc(db, "guru", String(idGuruTarget).trim()));
-          return { success: true, message: "Akun guru berhasil dihapus!" };
-        },
-
-        async getRekapNilaiByUjian(idUjian) {
-          const idU = String(idUjian).trim();
-          const snapSoal = await getDocs(query(collection(db, "soal"), where("id_ujian", "==", idU)));
-          const semuaSoal = snapSoal.docs.map(d => ({ id_soal: d.id, ...d.data() })).sort((a, b) => (a.nomor || 0) - (b.nomor || 0));
-          const soalEsai = semuaSoal.filter(s => String(s.tipe_soal).toUpperCase() === "ESAI");
-          const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_ujian", "==", idU)));
-          const hasil = snapHasil.docs.map(d => ({ id_hasil: d.id, ...d.data() }));
-          return { hasil, soalEsai, semuaSoal };
-        },
-
-        async simpanNilaiEsaiGuru(idHasil, tambahanSkorEsai) {
-          const ref = doc(db, "hasil", String(idHasil).trim());
+      async hapusButirSoal(idSoal) {
+        const idU = String(document.getElementById("g-select-ujian").value).trim();
+        const ref = doc(db, "soal_paket", idU);
+        let list = cacheSoalPaket[idU];
+        if (!list) {
           const snap = await getDoc(ref);
-          if (!snap.exists()) return { success: false, message: "Data hasil ujian tidak ditemukan." };
-          const nilaiBaru = (Number(snap.data().nilai_akhir) || 0) + Number(tambahanSkorEsai || 0);
-          await updateDoc(ref, { nilai_akhir: nilaiBaru, status_koreksi: "SELESAI" });
-          return { success: true, message: "Nilai akhir berhasil diperbarui menjadi " + nilaiBaru };
-        },
+          list = snap.exists() ? (snap.data().daftar_soal || []) : [];
+        }
+        const sisa = list.filter(s => s.id_soal !== String(idSoal).trim());
+        await setDoc(ref, { id_ujian: idU, daftar_soal: sisa }, { merge: true });
+        cacheSoalPaket[idU] = sisa;
+        return { success: true, message: "Soal berhasil dihapus!" };
+      },
 
-        async resetUjianSiswa(idHasil, idUjian, idSiswa) {
-          const idH = idHasil || `${String(idUjian).trim()}_${String(idSiswa).trim()}`;
-          await deleteDoc(doc(db, "hasil", idH));
-          const monRef = doc(db, "monitoring", String(idUjian).trim());
-          const monSnap = await getDoc(monRef);
-          if (monSnap.exists()) {
-            const siswaMap = monSnap.data().siswa || {};
-            delete siswaMap[String(idSiswa).trim()];
-            await updateDoc(monRef, { siswa: siswaMap });
+      async getDaftarSiswa(idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return [];
+        const snap = await getDocs(collection(db, "siswa"));
+        const list = snap.docs.map(d => ({ id_siswa: d.id, ...d.data() }));
+        cacheDaftarSiswaAktif = list.filter(s => String(s.status || "").toUpperCase() === "AKTIF");
+        return list;
+      },
+
+      async tambahSiswaBaru(data, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        const nisn = String(data.nisn).trim();
+        const dup = await getDocs(query(collection(db, "siswa"), where("nisn", "==", nisn)));
+        if (!dup.empty) return { success: false, message: `Gagal: NISN ${nisn} sudah terdaftar!` };
+        const idSiswa = "S-" + Date.now().toString().slice(-6);
+        await setDoc(doc(db, "siswa", idSiswa), {
+          id_siswa: idSiswa, nisn, password: String(data.password).trim(),
+          nama_lengkap: String(data.nama_lengkap).trim(), kelas: String(data.kelas).trim().toUpperCase(), status: "AKTIF"
+        });
+        cacheDaftarSiswaAktif = null;
+        return { success: true, message: `Akun siswa ${data.nama_lengkap} berhasil ditambahkan!` };
+      },
+
+      async importSiswaMassal(daftarSiswa, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        const existingSnap = await getDocs(collection(db, "siswa"));
+        const existingNisn = new Set(existingSnap.docs.map(d => String(d.data().nisn || "").trim()));
+        const batch = writeBatch(db);
+        let count = 0, duplikat = 0;
+        daftarSiswa.forEach((item, idx) => {
+          const nisn = String(item.nisn || "").trim(), nama = String(item.nama_lengkap || "").trim();
+          const kelas = String(item.kelas || "").trim().toUpperCase(), password = String(item.password || nisn).trim();
+          if (!nisn || !nama || !kelas) return;
+          if (existingNisn.has(nisn)) { duplikat++; return; }
+          existingNisn.add(nisn);
+          const idSiswa = "S-" + (Date.now() + idx).toString().slice(-6) + "-" + idx;
+          batch.set(doc(db, "siswa", idSiswa), { id_siswa: idSiswa, nisn, password, nama_lengkap: nama, kelas, status: "AKTIF" });
+          count++;
+        });
+        if (count > 0) await batch.commit();
+        cacheDaftarSiswaAktif = null;
+        return { success: true, message: `Berhasil mengimpor ${count} akun siswa!${duplikat > 0 ? ` (${duplikat} duplikat dilewati)` : ""}` };
+      },
+
+      async updateSiswaAdmin(data, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        const payload = {
+          nisn: String(data.nisn).trim(), nama_lengkap: String(data.nama_lengkap).trim(),
+          kelas: String(data.kelas).trim().toUpperCase(), status: String(data.status || "AKTIF").trim().toUpperCase()
+        };
+        if (data.password && String(data.password).trim() !== "") payload.password = String(data.password).trim();
+        await updateDoc(doc(db, "siswa", String(data.id_siswa).trim()), payload);
+        cacheDaftarSiswaAktif = null;
+        return { success: true, message: "Data siswa berhasil diperbarui!" };
+      },
+
+      async hapusSiswaAdmin(idSiswa, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        await deleteDoc(doc(db, "siswa", String(idSiswa).trim()));
+        cacheDaftarSiswaAktif = null;
+        return { success: true, message: "Akun siswa berhasil dihapus!" };
+      },
+
+      async getDaftarGuruAdmin(idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return [];
+        const snap = await getDocs(collection(db, "guru"));
+        return snap.docs.map(d => ({ id_guru: d.id, ...d.data() }));
+      },
+
+      async tambahGuruBaru(data, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        const idGuru = "G-" + Date.now().toString().slice(-6);
+        await setDoc(doc(db, "guru", idGuru), {
+          id_guru: idGuru, username: String(data.username).trim(), password: String(data.password).trim(),
+          nama_guru: String(data.nama_guru).trim(), mapel: String(data.mapel).trim(),
+          role: String(data.role || "GURU").trim().toUpperCase()
+        });
+        return { success: true, message: `Akun guru ${data.nama_guru} berhasil ditambahkan!` };
+      },
+
+      async updateGuruAdmin(data, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        const payload = {
+          username: String(data.username).trim(), nama_guru: String(data.nama_guru).trim(),
+          mapel: String(data.mapel).trim(), role: String(data.role || "GURU").trim().toUpperCase()
+        };
+        if (data.password && String(data.password).trim() !== "") payload.password = String(data.password).trim();
+        await updateDoc(doc(db, "guru", String(data.id_guru).trim()), payload);
+        return { success: true, message: "Data guru berhasil diperbarui!" };
+      },
+
+      async hapusGuruAdmin(idGuruTarget, idGuruPeminta) {
+        if (!(await isAdminGuru(idGuruPeminta))) return { success: false, message: "Akses ditolak: Khusus ADMIN." };
+        await deleteDoc(doc(db, "guru", String(idGuruTarget).trim()));
+        return { success: true, message: "Akun guru berhasil dihapus!" };
+      },
+
+      async getRekapNilaiByUjian(idUjian) {
+        const idU = String(idUjian).trim();
+        let semuaSoal = cacheSoalPaket[idU];
+        if (!semuaSoal) {
+          const snapSoal = await getDoc(doc(db, "soal_paket", idU));
+          semuaSoal = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
+          cacheSoalPaket[idU] = semuaSoal;
+        }
+        const soalEsai = semuaSoal.filter(s => String(s.tipe_soal).toUpperCase() === "ESAI");
+        const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_ujian", "==", idU)));
+        const hasil = snapHasil.docs.map(d => ({ id_hasil: d.id, ...d.data() }));
+        return { hasil, soalEsai, semuaSoal };
+      },
+
+      async simpanNilaiEsaiGuru(idHasil, tambahanSkorEsai) {
+        const ref = doc(db, "hasil", String(idHasil).trim());
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return { success: false, message: "Data hasil ujian tidak ditemukan." };
+        const nilaiBaru = (Number(snap.data().nilai_akhir) || 0) + Number(tambahanSkorEsai || 0);
+        await updateDoc(ref, { nilai_akhir: nilaiBaru, status_koreksi: "SELESAI" });
+        return { success: true, message: "Nilai akhir berhasil diperbarui menjadi " + nilaiBaru };
+      },
+
+      async resetUjianSiswa(idHasil, idUjian, idSiswa) {
+        const idH = idHasil || `${String(idUjian).trim()}_${String(idSiswa).trim()}`;
+        await deleteDoc(doc(db, "hasil", idH));
+        const monRef = doc(db, "monitoring", String(idUjian).trim());
+        const monSnap = await getDoc(monRef);
+        if (monSnap.exists()) {
+          const siswaMap = monSnap.data().siswa || {};
+          delete siswaMap[String(idSiswa).trim()];
+          await updateDoc(monRef, { siswa: siswaMap });
+        }
+        return { success: true, message: "Ujian siswa berhasil direset! Siswa dapat mengerjakan ulang sekarang." };
+      },
+
+      async getUjianAktifSiswa(kelasSiswa, idSiswa) {
+        const snapJadwal = await getDocs(query(collection(db, "jadwal"), where("status_ujian", "==", "BERLANGSUNG")));
+        const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_siswa", "==", String(idSiswa).trim())));
+        const hasilMap = {};
+        snapHasil.docs.forEach(d => { hasilMap[d.data().id_ujian] = d.data(); });
+        const sekarang = Date.now(), kelasNorm = String(kelasSiswa).trim().toUpperCase(), daftarUjian = [];
+        for (const d of snapJadwal.docs) {
+          const u = { id_ujian: d.id, ...d.data() };
+          const targetKelas = String(u.target_kelas || "").split(",").map(k => k.trim().toUpperCase());
+          if (!targetKelas.includes(kelasNorm)) continue;
+          const mulai = u.waktu_mulai ? new Date(u.waktu_mulai).getTime() : 0;
+          const batas = u.waktu_selesai ? new Date(u.waktu_selesai).getTime() : 0;
+          if (mulai > 0 && sekarang < mulai) continue;
+          if (batas > 0 && sekarang > batas) {
+            await updateDoc(doc(db, "jadwal", d.id), { status_ujian: "NONAKTIF" });
+            continue;
           }
-          return { success: true, message: "Ujian siswa berhasil direset! Siswa dapat mengerjakan ulang sekarang." };
-        },
+          const riwayat = hasilMap[d.id];
+          u.sudah_dikerjakan = !!riwayat;
+          u.nilai_tersimpan = riwayat ? riwayat.nilai_akhir : null;
+          daftarUjian.push(u);
+        }
+        return daftarUjian;
+      },
 
-        async getUjianAktifSiswa(kelasSiswa, idSiswa) {
-          const snapJadwal = await getDocs(query(collection(db, "jadwal"), where("status_ujian", "==", "BERLANGSUNG")));
-          const snapHasil = await getDocs(query(collection(db, "hasil"), where("id_siswa", "==", String(idSiswa).trim())));
-          const hasilMap = {};
-          snapHasil.docs.forEach(d => { hasilMap[d.data().id_ujian] = d.data(); });
-          const sekarang = Date.now(), kelasNorm = String(kelasSiswa).trim().toUpperCase(), daftarUjian = [];
-          for (const d of snapJadwal.docs) {
-            const u = { id_ujian: d.id, ...d.data() };
-            const targetKelas = String(u.target_kelas || "").split(",").map(k => k.trim().toUpperCase());
-            if (!targetKelas.includes(kelasNorm)) continue;
-            const mulai = u.waktu_mulai ? new Date(u.waktu_mulai).getTime() : 0;
-            const batas = u.waktu_selesai ? new Date(u.waktu_selesai).getTime() : 0;
-            if (mulai > 0 && sekarang < mulai) continue;
-            if (batas > 0 && sekarang > batas) {
-              await updateDoc(doc(db, "jadwal", d.id), { status_ujian: "NONAKTIF" });
-              continue;
+      // =========================================================================
+      // OPTIMASI 1x READ UNTUK MURID MENGERJAKAN 50 SOAL (+ KOREKSI DARI CACHE)
+      // =========================================================================
+      async getSoalUjian(idUjian, idSiswa) {
+        const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
+        const cekHasil = await getDoc(doc(db, "hasil", `${idU}_${idS}`));
+        if (cekHasil.exists()) return { error: true, message: "Kamu sudah mengerjakan ujian ini sebelumnya!" };
+
+        // Update status monitoring menggunakan dot-notation (tanpa perlu baca dokumen monitoring)
+        await setDoc(doc(db, "monitoring", idU), {
+          siswa: {
+            [idS]: {
+              status: "SEDANG",
+              waktu_mulai: new Date().toISOString(),
+              jumlah_pelanggaran: 0,
+              catatan_pelanggaran: ""
             }
-            const riwayat = hasilMap[d.id];
-            u.sudah_dikerjakan = !!riwayat;
-            u.nilai_tersimpan = riwayat ? riwayat.nilai_akhir : null;
-            daftarUjian.push(u);
           }
-          return daftarUjian;
-        },
+        }, { merge: true });
 
-        async getSoalUjian(idUjian, idSiswa) {
-          const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
-          const cekHasil = await getDoc(doc(db, "hasil", `${idU}_${idS}`));
-          if (cekHasil.exists()) return { error: true, message: "Kamu sudah mengerjakan ujian ini sebelumnya!" };
-          const monRef = doc(db, "monitoring", idU);
-          const monSnap = await getDoc(monRef);
-          const siswaMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
-          if (!siswaMap[idS]) {
-            siswaMap[idS] = { status: "SEDANG", waktu_mulai: new Date().toISOString(), jumlah_pelanggaran: 0, catatan_pelanggaran: "" };
-            await setDoc(monRef, { siswa: siswaMap }, { merge: true });
+        // HANYA 1x READ DOKUMEN `soal_paket` UNTUK MENGAMBIL SEMUA 50 SOAL
+        const snapSoal = await getDoc(doc(db, "soal_paket", idU));
+        const rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
+        cacheSoalPaket[idU] = rawList; // Simpan ke cache memori untuk koreksi saat submit (0 read tambahan)
+
+        const listSoal = rawList.map(s => ({
+          id_soal: s.id_soal,
+          tipe_soal: s.tipe_soal,
+          pertanyaan: s.pertanyaan,
+          url_gambar: s.url_gambar,
+          data_opsi: s.data_opsi || {}
+        }));
+        return { error: false, soal: listSoal };
+      },
+
+      async submitJawabanUjian(payload) {
+        const idU = String(payload.id_ujian).trim(), idS = String(payload.id_siswa).trim(), idHasil = `${idU}_${idS}`;
+        const cekHasil = await getDoc(doc(db, "hasil", idHasil));
+        if (cekHasil.exists()) return { success: false, message: "Jawaban ditolak: Ujian ini sudah pernah kamu kumpulkan!" };
+
+        // Gunakan cacheSoalPaket di memori (0 read), atau fallback 1x read jika halaman sempat di-refresh
+        let rawList = cacheSoalPaket[idU];
+        if (!rawList) {
+          const snapSoal = await getDoc(doc(db, "soal_paket", idU));
+          rawList = snapSoal.exists() ? (snapSoal.data().daftar_soal || []) : [];
+          cacheSoalPaket[idU] = rawList;
+        }
+
+        let benar = 0, salah = 0, totalNilai = 0, adaEsai = false;
+        rawList.forEach(s => {
+          const jawab = payload.jawaban[s.id_soal], bobot = Number(s.bobot_nilai || 0);
+          if (s.tipe_soal === "ESAI") { adaEsai = true; }
+          else if (s.tipe_soal === "PG") {
+            if (jawab && String(jawab).trim() === String(s.kunci_jawaban).trim()) { benar++; totalNilai += bobot; } else { salah++; }
+          } else if (s.tipe_soal === "PG_KOMPLEKS") {
+            const kunciArr = (Array.isArray(s.kunci_jawaban) ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "[]")).sort();
+            const jawabArr = Array.isArray(jawab) ? [...jawab].sort() : [];
+            if (kunciArr.length > 0 && JSON.stringify(kunciArr) === JSON.stringify(jawabArr)) { benar++; totalNilai += bobot; } else { salah++; }
+          } else if (s.tipe_soal === "MENJODOHKAN") {
+            const kunciObj = typeof s.kunci_jawaban === "object" ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "{}");
+            const jwbObj = (jawab && typeof jawab === "object") ? jawab : {};
+            const keys = Object.keys(kunciObj).filter(k => String(kunciObj[k] || "").trim() !== "");
+            let cocok = 0;
+            keys.forEach(k => { if (String(jwbObj[k] || "").trim() !== "" && String(jwbObj[k]).trim() === String(kunciObj[k]).trim()) cocok++; });
+            totalNilai += keys.length > 0 ? (cocok / keys.length) * bobot : 0;
+            if (keys.length > 0 && cocok === keys.length) benar++; else salah++;
           }
-          const snapSoal = await getDocs(query(collection(db, "soal"), where("id_ujian", "==", idU)));
-          const listSoal = snapSoal.docs.map(d => d.data()).sort((a, b) => (a.nomor || 0) - (b.nomor || 0)).map(s => ({
-            id_soal: s.id_soal, tipe_soal: s.tipe_soal, pertanyaan: s.pertanyaan, url_gambar: s.url_gambar, data_opsi: s.data_opsi || {}
-          }));
-          return { error: false, soal: listSoal };
-        },
+        });
 
-        async submitJawabanUjian(payload) {
-          const idU = String(payload.id_ujian).trim(), idS = String(payload.id_siswa).trim(), idHasil = `${idU}_${idS}`;
-          const cekHasil = await getDoc(doc(db, "hasil", idHasil));
-          if (cekHasil.exists()) return { success: false, message: "Jawaban ditolak: Ujian ini sudah pernah kamu kumpulkan!" };
-          const snapSoal = await getDocs(query(collection(db, "soal"), where("id_ujian", "==", idU)));
-          let benar = 0, salah = 0, totalNilai = 0, adaEsai = false;
-          snapSoal.docs.forEach(d => {
-            const s = d.data(), jawab = payload.jawaban[s.id_soal], bobot = Number(s.bobot_nilai || 0);
-            if (s.tipe_soal === "ESAI") { adaEsai = true; }
-            else if (s.tipe_soal === "PG") {
-              if (jawab && String(jawab).trim() === String(s.kunci_jawaban).trim()) { benar++; totalNilai += bobot; } else { salah++; }
-            } else if (s.tipe_soal === "PG_KOMPLEKS") {
-              const kunciArr = (Array.isArray(s.kunci_jawaban) ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "[]")).sort();
-              const jawabArr = Array.isArray(jawab) ? [...jawab].sort() : [];
-              if (kunciArr.length > 0 && JSON.stringify(kunciArr) === JSON.stringify(jawabArr)) { benar++; totalNilai += bobot; } else { salah++; }
-            } else if (s.tipe_soal === "MENJODOHKAN") {
-              const kunciObj = typeof s.kunci_jawaban === "object" ? s.kunci_jawaban : JSON.parse(s.kunci_jawaban || "{}");
-              const jwbObj = (jawab && typeof jawab === "object") ? jawab : {};
-              const keys = Object.keys(kunciObj).filter(k => String(kunciObj[k] || "").trim() !== "");
-              let cocok = 0;
-              keys.forEach(k => { if (String(jwbObj[k] || "").trim() !== "" && String(jwbObj[k]).trim() === String(kunciObj[k]).trim()) cocok++; });
-              totalNilai += keys.length > 0 ? (cocok / keys.length) * bobot : 0;
-              if (keys.length > 0 && cocok === keys.length) benar++; else salah++;
-            }
-          });
-          await setDoc(doc(db, "hasil", idHasil), {
-            id_hasil: idHasil, waktu_submit: new Date().toISOString(), id_ujian: idU, id_siswa: idS,
-            nama_siswa: payload.nama_siswa, kelas: payload.kelas, jawaban_siswa: JSON.stringify(payload.jawaban),
-            jumlah_benar: benar, jumlah_salah: salah, nilai_akhir: totalNilai, status_koreksi: adaEsai ? "MENUNGGU_KOREKSI_ESAI" : "SELESAI"
-          });
-          const monRef = doc(db, "monitoring", idU);
-          const monSnap = await getDoc(monRef);
-          const siswaMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
-          siswaMap[idS] = { ...(siswaMap[idS] || {}), status: "SELESAI", nilai_akhir: totalNilai };
-          await setDoc(monRef, { siswa: siswaMap }, { merge: true });
-          return { success: true, benar, salah, nilai: totalNilai, adaEsai };
-        },
+        await setDoc(doc(db, "hasil", idHasil), {
+          id_hasil: idHasil, waktu_submit: new Date().toISOString(), id_ujian: idU, id_siswa: idS,
+          nama_siswa: payload.nama_siswa, kelas: payload.kelas, jawaban_siswa: JSON.stringify(payload.jawaban),
+          jumlah_benar: benar, jumlah_salah: salah, nilai_akhir: totalNilai, status_koreksi: adaEsai ? "MENUNGGU_KOREKSI_ESAI" : "SELESAI"
+        });
 
-        async laporPelanggaranSiswa(idUjian, idSiswa, jumlahPelanggaran, alasanTerakhir) {
-          const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
-          const waktuStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-          const teksBaru = `[${waktuStr}] ${alasanTerakhir}`;
-          const monRef = doc(db, "monitoring", idU);
-          const monSnap = await getDoc(monRef);
-          const siswaMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
-          const lama = siswaMap[idS] || { status: "SEDANG", waktu_mulai: new Date().toISOString(), catatan_pelanggaran: "" };
-          siswaMap[idS] = {
-            ...lama, jumlah_pelanggaran: Number(jumlahPelanggaran) || 1,
-            catatan_pelanggaran: lama.catatan_pelanggaran ? `${lama.catatan_pelanggaran} | ${teksBaru}` : teksBaru
-          };
-          await setDoc(monRef, { siswa: siswaMap }, { merge: true });
-          return { success: true };
-        },
+        await setDoc(doc(db, "monitoring", idU), {
+          siswa: {
+            [idS]: { status: "SELESAI", nilai_akhir: totalNilai }
+          }
+        }, { merge: true });
 
-        async getMonitoringSiswaUjian(idUjian) {
-          const idU = String(idUjian).trim();
+        return { success: true, benar, salah, nilai: totalNilai, adaEsai };
+      },
+
+      async laporPelanggaranSiswa(idUjian, idSiswa, jumlahPelanggaran, alasanTerakhir) {
+        const idU = String(idUjian).trim(), idS = String(idSiswa).trim();
+        const waktuStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        const teksBaru = `[${waktuStr}] ${alasanTerakhir}`;
+        const monRef = doc(db, "monitoring", idU);
+        const monSnap = await getDoc(monRef);
+        const siswaMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
+        const lama = siswaMap[idS] || { status: "SEDANG", waktu_mulai: new Date().toISOString(), catatan_pelanggaran: "" };
+        siswaMap[idS] = {
+          ...lama, jumlah_pelanggaran: Number(jumlahPelanggaran) || 1,
+          catatan_pelanggaran: lama.catatan_pelanggaran ? `${lama.catatan_pelanggaran} | ${teksBaru}` : teksBaru
+        };
+        await setDoc(monRef, { siswa: siswaMap }, { merge: true });
+        return { success: true };
+      },
+
+      // =========================================================================
+      // OPTIMASI MONITORING: HANYA 1x READ SAAT REFRESH MESKIPUN ADA 50+ MURID
+      // =========================================================================
+      async getMonitoringSiswaUjian(idUjian) {
+        const idU = String(idUjian).trim();
+        const jadwal = (typeof cachedUjianGuru !== "undefined" ? cachedUjianGuru : []).find(j => j.id_ujian === idU);
+        let targetKelasStr = jadwal ? jadwal.target_kelas : "";
+
+        if (!targetKelasStr) {
           const jadwalSnap = await getDoc(doc(db, "jadwal", idU));
           if (!jadwalSnap.exists()) return [];
-          const targetKelas = String(jadwalSnap.data().target_kelas || "").split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
-          const siswaSnap = await getDocs(query(collection(db, "siswa"), where("status", "==", "AKTIF")));
-          const monSnap = await getDoc(doc(db, "monitoring", idU));
-          const monMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
-          return siswaSnap.docs.map(d => ({ id_siswa: d.id, ...d.data() }))
-            .filter(s => targetKelas.includes(String(s.kelas || "").trim().toUpperCase()))
-            .map(s => {
-              const log = monMap[s.id_siswa];
-              let statusPengerjaan = "BELUM", keterangan = "Belum membuka ujian";
-              if (log && log.status === "SELESAI") { statusPengerjaan = "SELESAI"; keterangan = `Selesai (Nilai: ${log.nilai_akhir ?? "-"})`; }
-              else if (log) { statusPengerjaan = "SEDANG"; keterangan = "Sedang mengerjakan"; }
-              return {
-                id_siswa: s.id_siswa, nisn: s.nisn, nama_lengkap: s.nama_lengkap, kelas: s.kelas,
-                status_pengerjaan: statusPengerjaan, keterangan,
-                jumlah_pelanggaran: log ? (Number(log.jumlah_pelanggaran) || 0) : 0,
-                catatan_pelanggaran: log ? (log.catatan_pelanggaran || "") : ""
-              };
-            });
+          targetKelasStr = jadwalSnap.data().target_kelas || "";
         }
-      };
-    }
+
+        const targetKelas = String(targetKelasStr).split(",").map(k => k.trim().toUpperCase()).filter(Boolean);
+
+        // Daftar siswa aktif di-cache setelah pemanggilan pertama (0 read pada setiap klik Refresh Status)
+        if (!cacheDaftarSiswaAktif) {
+          const siswaSnap = await getDocs(query(collection(db, "siswa"), where("status", "==", "AKTIF")));
+          cacheDaftarSiswaAktif = siswaSnap.docs.map(d => ({ id_siswa: d.id, ...d.data() }));
+        }
+
+        // HANYA 1x READ DOKUMEN `monitoring/{idUjian}` YANG MEMUAT STATUS SELURUH 50+ MURID
+        const monSnap = await getDoc(doc(db, "monitoring", idU));
+        const monMap = monSnap.exists() ? (monSnap.data().siswa || {}) : {};
+
+        return cacheDaftarSiswaAktif
+          .filter(s => targetKelas.includes(String(s.kelas || "").trim().toUpperCase()))
+          .map(s => {
+            const log = monMap[s.id_siswa];
+            let statusPengerjaan = "BELUM", keterangan = "Belum membuka ujian";
+            if (log && log.status === "SELESAI") {
+              statusPengerjaan = "SELESAI";
+              keterangan = `Selesai (Nilai: ${log.nilai_akhir ?? "-"})`;
+            } else if (log) {
+              statusPengerjaan = "SEDANG";
+              keterangan = "Sedang mengerjakan";
+            }
+            return {
+              id_siswa: s.id_siswa,
+              nisn: s.nisn,
+              nama_lengkap: s.nama_lengkap,
+              kelas: s.kelas,
+              status_pengerjaan: statusPengerjaan,
+              keterangan,
+              jumlah_pelanggaran: log ? (Number(log.jumlah_pelanggaran) || 0) : 0,
+              catatan_pelanggaran: log ? (log.catatan_pelanggaran || "") : ""
+            };
+          });
+      }
+    };
   </script>
 
   <!-- ========================================================================= -->
   <!-- LOGIKA UI & INTERAKSI APLIKASI                                            -->
   <!-- ========================================================================= -->
   <script>
-    // =========================================================================
-    // PENGATURAN LOGO & BACKGROUND MADRASAH (EDIT DI SINI UNTUK GANTI MANUAL)
-    // =========================================================================
     const LOGO_MADRASAH_URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Kementerian_Agama_new_logo.png/480px-Kementerian_Agama_new_logo.png";
     const BACKGROUND_MADRASAH_URL = "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1600&q=80";
 
@@ -1800,9 +1548,7 @@
         document.body.style.backgroundImage = `linear-gradient(rgba(236, 253, 245, 0.88), rgba(209, 250, 229, 0.90)), url('${konversiLinkDrive(BACKGROUND_MADRASAH_URL)}')`;
       }
     });
-    // =========================================================================
 
-    // URL Web App Google Apps Script khusus uploader gambar ke Google Drive
     const GAS_DRIVE_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbzknDsh07Mv2Bq8N9x8ryLkjEqUnOl8TlltAqMkgUo41VfO6mkmoiErvtJTyd_WBuMj/exec";
     const GAS_DRIVE_SECRET = "mtsHsWds26";
 
@@ -1838,7 +1584,6 @@
       pratinjauGambarSoal('');
     }
 
-    // Kompresi otomatis gambar menggunakan Canvas agar hemat ruang Google Drive & kuota siswa
     function kompresGambarOtomatis(file, maxLebar = 1024, kualitas = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1850,7 +1595,6 @@
             let lebar = img.width;
             let tinggi = img.height;
 
-            // Perkecil dimensi secara proporsional jika melebihi batas maxLebar
             if (lebar > maxLebar) {
               tinggi = Math.round((tinggi * maxLebar) / lebar);
               lebar = maxLebar;
@@ -1861,7 +1605,6 @@
             canvas.height = tinggi;
 
             const ctx = canvas.getContext('2d');
-            // Isi latar putih agar gambar PNG transparan tidak berubah hitam saat dikonversi ke JPEG
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, lebar, tinggi);
             ctx.drawImage(img, 0, 0, lebar, tinggi);
@@ -1896,22 +1639,6 @@
       try {
         const ukuranAwalKB = Math.round(file.size / 1024);
         const hasilKompres = await kompresGambarOtomatis(file, 1024, 0.75);
-
-        // Mode Pratinjau jika URL Apps Script belum dipasang
-        if (!GAS_DRIVE_UPLOAD_URL || GAS_DRIVE_UPLOAD_URL.includes('ISI_URL_WEB_APP')) {
-          showLoading(false);
-          const mockId = '1W7_DowyHS6tWvx3ifYje6iUXYRmWL0pn';
-          const simulasiUrl = `https://drive.google.com/thumbnail?id=${mockId}&sz=w1000`;
-          document.getElementById('g-gambar').value = simulasiUrl;
-          document.getElementById('g-preview-gambar-img').src = hasilKompres.dataUrl;
-          document.getElementById('g-preview-gambar-box').classList.remove('hidden-view');
-          document.getElementById('btn-hapus-gambar').classList.remove('hidden-view');
-          return tampilPesan(
-            `Gambar otomatis dikompres dari ${ukuranAwalKB} KB menjadi ${hasilKompres.ukuranKB} KB!\\n\\nPasang URL Web App Google Apps Script pada variabel GAS_DRIVE_UPLOAD_URL agar file tersimpan ke Google Drive Anda.`,
-            'info',
-            'Kompresi Berhasil (Mode Pratinjau)'
-          );
-        }
 
         const namaBersih = file.name.replace(/\.[^/.]+$/, '');
         const resp = await fetch(GAS_DRIVE_UPLOAD_URL, {
@@ -2130,7 +1857,7 @@
 
         currentRole = res.role;
         currentUser = res.user;
-		localStorage.setItem('cbt_mts_role', currentRole);
+        localStorage.setItem('cbt_mts_role', currentRole);
         localStorage.setItem('cbt_mts_user', JSON.stringify(currentUser));
         aktifkanTampilanSetelahLogin();
       } catch (err) {
@@ -2144,7 +1871,7 @@
         clearInterval(timerInterval);
         matikanModePengawas();
         currentUser = null;
-		localStorage.removeItem('cbt_mts_role');
+        localStorage.removeItem('cbt_mts_role');
         localStorage.removeItem('cbt_mts_user');
         document.getElementById('navbar').classList.add('hidden-view');
         document.getElementById('login-password').value = '';
@@ -2594,7 +2321,6 @@
         border: borderTipis
       };
 
-      // Susunan baris sesuai format gambar
       const rows = [
         [
           { v: 'Rekap Nilai Ujian CBT', s: styleJudul },
@@ -2634,18 +2360,15 @@
       });
 
       const ws = XLSX.utils.aoa_to_sheet(rows);
-      // Merge baris judul utama A1:F1
       ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
-      // Atur lebar kolom agar proporsional
       ws['!cols'] = [
-        { wch: 6 },  // No
-        { wch: 30 }, // Nama Siswa
-        { wch: 10 }, // Kelas
-        { wch: 10 }, // Benar
-        { wch: 10 }, // Salah
-        { wch: 10 }  // Nilai
+        { wch: 6 },
+        { wch: 30 },
+        { wch: 10 },
+        { wch: 10 },
+        { wch: 10 },
+        { wch: 10 }
       ];
-      // Tinggi baris judul & header
       ws['!rows'] = [{ hpt: 26 }, { hpt: 18 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 }];
 
       const wb = XLSX.utils.book_new();
@@ -2828,7 +2551,6 @@
       });
     }
 
-    // SISWA LOBI & CBT
     async function muatDaftarUjianSiswa() {
       const list = await window.CBT_DB.getUjianAktifSiswa(currentUser.kelas, currentUser.id_siswa);
       const container = document.getElementById('list-ujian-aktif');
@@ -3099,7 +2821,7 @@
       if (jumlahPelanggaran >= BATAS_PELANGGARAN) {
         document.getElementById('modal-peringatan-cbt').classList.add('hidden-view');
         tampilPesan(
-          `Batas pelanggaran tercapai (${jumlahPelanggaran}/${BATAS_PELANGGARAN}): ${alasan}.\\nUjian Anda otomatis dikumpulkan sekarang.`,
+          `Batas pelanggaran tercapai (${jumlahPelanggaran}/${BATAS_PELANGGARAN}): ${alasan}.\nUjian Anda otomatis dikumpulkan sekarang.`,
           'error',
           'Ujian Dihentikan Otomatis',
           () => kirimJawabanKeServer()
@@ -3178,7 +2900,8 @@
       const pengecoh = document.getElementById('jodoh-pengecoh');
       if (pengecoh) pengecoh.value = '';
     }
-	window.addEventListener('DOMContentLoaded', () => {
+
+    window.addEventListener('DOMContentLoaded', () => {
       try {
         const savedRole = localStorage.getItem('cbt_mts_role');
         const savedUser = localStorage.getItem('cbt_mts_user');
