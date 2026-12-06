@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MTs Hidayatussibyan Wadaslintang</title>
+  <title>MTs Hidayatussibyan Wadaslintang - CBT</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -233,6 +233,35 @@
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Waktu Mulai</label>
                 <input type="datetime-local" id="edit-u-mulai" onchange="hitungWaktuSelesaiOtomatis('edit-u')" required class="w-full border p-2 rounded bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Durasi (Menit)</label>
+                <input type="number" id="edit-u-durasi" min="1" oninput="hitungWaktuSelesaiOtomatis('edit-u')" required class="w-full border p-2 rounded bg-white font-bold text-emerald-700">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Waktu Selesai</label>
+                <input type="datetime-local" id="edit-u-selesai" required class="w-full border p-2 rounded bg-slate-50">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Token Masuk (Opsional)</label>
+                <input type="text" id="edit-u-token" class="w-full border p-2 rounded bg-white uppercase">
+              </div>
+              <div class="md:col-span-2 flex gap-2">
+                <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-xs font-bold">Simpan Perubahan</button>
+                <button type="button" onclick="document.getElementById('panel-edit-ujian').classList.add('hidden-view')" class="bg-slate-200 px-4 py-2 rounded-lg text-xs font-bold">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- DAFTAR PAKET UJIAN AKTIF -->
+          <div class="bg-white p-6 rounded-2xl shadow space-y-4">
+            <h2 class="text-xl font-bold text-slate-800 border-b pb-3">Daftar Paket Ujian Tersedia</h2>
+            <div id="g-list-ujian-token" class="space-y-3">
+              <p class="text-sm text-slate-500">Memuat paket ujian...</p>
+            </div>
+          </div>
+        </div>
+
         <!-- TAB 3: BANK SOAL (PG 4 OPSI, PG KOMPLEKS, MENJODOHKAN & ESAI) -->
         <div id="tab-soal" class="guru-tab-pane hidden-view space-y-6">
           <div class="bg-white p-6 rounded-2xl shadow">
